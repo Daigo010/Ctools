@@ -5,6 +5,10 @@ Niente pubblicità, niente account, niente server.
 
 [English version below](#english)
 
+![Anteprima di Ctools in italiano, inglese, tedesco e giapponese](immagini/anteprima.png)
+
+*Anteprima illustrativa: sul telefono qualche dettaglio può cambiare. / Illustrative preview: details may differ on your phone.*
+
 ## Scarica
 
 **[Scarica Ctools 1.5 beta (APK)](https://github.com/Daigo010/Ctools-/raw/main/download/Ctools_1.5_beta.apk)**
