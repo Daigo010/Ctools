@@ -1,0 +1,42 @@
+plugins {
+    id 'com.android.application'
+}
+
+// La chiave di firma NON sta nel progetto. Chi vuole firmare la versione "release"
+// crea un file keystore.properties (ignorato da git) con: storeFile, storePassword, keyAlias, keyPassword.
+def fileChiave = rootProject.file('keystore.properties')
+def chiave = new Properties()
+if (fileChiave.exists()) fileChiave.withInputStream { chiave.load(it) }
+
+android {
+    namespace 'com.daigo.cubetools'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.daigo.cubetools'
+        minSdk 24
+        targetSdk 34
+        versionCode 6
+        versionName '1.5'
+    }
+
+    compileOptions {
+        encoding 'UTF-8'
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    if (fileChiave.exists()) {
+        signingConfigs {
+            release {
+                storeFile rootProject.file(chiave['storeFile'])
+                storePassword chiave['storePassword']
+                keyAlias chiave['keyAlias']
+                keyPassword chiave['keyPassword']
+            }
+        }
+        buildTypes { release { signingConfig signingConfigs.release } }
+    }
+
+    lint { abortOnError false }
+}
