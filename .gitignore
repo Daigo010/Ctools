@@ -4,6 +4,7 @@ local.properties
 .idea/
 *.iml
 *.apk
+!download/*.apk
 *.aab
 # chiavi di firma: mai nel progetto
 *.jks

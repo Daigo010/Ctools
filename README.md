@@ -5,6 +5,14 @@ Niente pubblicità, niente account, niente server.
 
 [English version below](#english)
 
+## Scarica
+
+**[Scarica Ctools 1.5 beta (APK)](https://github.com/Daigo010/Ctools-/raw/main/download/Ctools_1.5_beta.apk)**
+
+Si installa sul **telefono**, non sulla Fire TV. Android può chiederti il permesso di installare app da questa fonte.
+
+SHA-256: `f13b3803a97c29024f0d4aa6cefbbda0907738245ccb0e2abed72cd3184f5a72`
+
 ## Cosa fa
 
 - **Telecomando** con rotella, volume, mouse e scrittura del testo; **gamepad**; **specchio dello schermo**.
@@ -67,6 +75,8 @@ Progetto indipendente, non collegato ad Amazon. Fire TV è un marchio di Amazon.
 No ads, no account, no server. Available in English, German, Spanish, French, Portuguese, Italian, Japanese (beta) and Hindi (beta).
 
 Current version: **1.5 beta**. The translations have not been reviewed by native speakers: corrections are welcome (files in `app/src/main/assets/lingue`).
+
+**[Download Ctools 1.5 beta (APK)](https://github.com/Daigo010/Ctools-/raw/main/download/Ctools_1.5_beta.apk)**. Install it on your **phone**, not on the Fire TV.
 
 **Features:** remote control with mouse and text input, gamepad, screen mirroring, app manager (open, stop, disable, uninstall, permissions, APK download), multi-APK install, APK backup, file manager, screenshots and screen recording, sleep timer, auto-standby, open links on the TV, Wi-Fi speed test between phone and TV, device info, shell with saved commands, multiple devices, automatic reconnection, 6 colour themes.
 
