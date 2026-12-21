@@ -39,14 +39,14 @@ public class TelecomandoActivity extends Activity {
         LinearLayout l = new LinearLayout(this);
         l.setOrientation(LinearLayout.VERTICAL);
         l.setPadding(Stile.dp(this, 12), 0, Stile.dp(this, 12), Stile.dp(this, 20));
-        l.addView(Stile.testata(this, "Telecomando"));
+        l.addView(Stile.testata(this, L.t("Telecomando")));
 
         // Indietro, Home, Menu
         LinearLayout r1 = new LinearLayout(this);
         r1.setGravity(Gravity.CENTER);
-        r1.addView(tondo(INDIETRO, "Indietro", 4, false), Stile.lp(0, -2, 1));
-        r1.addView(tondo(HOME, "Home", 3, false), Stile.lp(0, -2, 1));
-        r1.addView(tondo(MENU, "Menu", 82, false), Stile.lp(0, -2, 1));
+        r1.addView(tondo(INDIETRO, L.t("Indietro"), 4, false), Stile.lp(0, -2, 1));
+        r1.addView(tondo(HOME, L.t("Home"), 3, false), Stile.lp(0, -2, 1));
+        r1.addView(tondo(MENU, L.t("Menu"), 82, false), Stile.lp(0, -2, 1));
         l.addView(r1, Stile.margini(this, -1, -2, 0, 6));
 
         // rotella
@@ -70,25 +70,25 @@ public class TelecomandoActivity extends Activity {
 
         // riga strumenti
         LinearLayout r3 = new LinearLayout(this);
-        r3.addView(piccolo(MUTO, "Muto", new View.OnClickListener() {
+        r3.addView(piccolo(MUTO, L.t("Muto"), new View.OnClickListener() {
             @Override public void onClick(View v) { Cube.tasto(164); }
         }), Stile.margini(this, 0, -2, 1, 4));
-        r3.addView(piccolo(TESTO, "Testo", new View.OnClickListener() {
+        r3.addView(piccolo(TESTO, L.t("Testo"), new View.OnClickListener() {
             @Override public void onClick(View v) { MainActivity.incollaTesto(TelecomandoActivity.this); }
         }), Stile.margini(this, 0, -2, 1, 4));
-        r3.addView(piccolo(MOUSE, "Mouse", new View.OnClickListener() {
+        r3.addView(piccolo(MOUSE, L.t("Mouse"), new View.OnClickListener() {
             @Override public void onClick(View v) {
                 Intent i = new Intent(TelecomandoActivity.this, SpecchioActivity.class);
                 i.putExtra("mouse", true);
                 startActivity(i);
             }
         }), Stile.margini(this, 0, -2, 1, 4));
-        r3.addView(piccolo(ACCENDI, "Accendi", new View.OnClickListener() {
+        r3.addView(piccolo(ACCENDI, L.t("Accendi"), new View.OnClickListener() {
             @Override public void onClick(View v) {
-                Stile.dialogo(TelecomandoActivity.this, "Accensione").setItems(new String[]{"\ueaf8  Sospendi (schermo spento)", "\ueb30  Riattiva"},
+                Stile.dialogo(TelecomandoActivity.this, L.t("Accensione")).setItems(new String[]{"\ueaf8  " + L.t("Sospendi (schermo spento)"), "\ueb30  " + L.t("Riattiva")},
                         new DialogInterface.OnClickListener() {
                             @Override public void onClick(DialogInterface di, int w) { Cube.tasto(w == 0 ? 223 : 224); }
-                        }).setNegativeButton("Annulla", null).show();
+                        }).setNegativeButton(L.t("Annulla"), null).show();
             }
         }), Stile.margini(this, 0, -2, 1, 4));
         l.addView(r3, Stile.margini(this, -1, -2, 0, 6));
@@ -228,6 +228,7 @@ public class TelecomandoActivity extends Activity {
         i.setGravity(Gravity.CENTER);
         TextView s = Stile.testo(this, scritta, 14, Stile.TESTO, true);
         s.setGravity(Gravity.CENTER);
+        Stile.adatta(s, (Stile.largoSchermo(this) - Stile.dp(this, 72)) / 4, false);
         c.addView(i);
         c.addView(s);
         c.setOnClickListener(az);

@@ -161,6 +161,7 @@ public class Stile {
     static TextView testo(Context c, String s, float sp, int colore, boolean grassetto) {
         TextView t = new TextView(c);
         icone(t, ARANCIO);
+        t.setTextLocale(L.locale());
         t.setText(s);
         t.setTextSize(sp);
         t.setTextColor(colore);
@@ -197,6 +198,7 @@ public class Stile {
         Button b = new Button(c);
         b.setAllCaps(false);
         icone(b, ARANCIO);
+        b.setTextLocale(L.locale());
         b.setText(scritta);
         b.setTextSize(18);
         b.setTextColor(TESTO);
@@ -247,10 +249,34 @@ public class Stile {
         return l;
     }
 
+    /** larghezza dello schermo tenuto in verticale, in pixel */
+    static int largoSchermo(Context c) { return dp(c, c.getResources().getConfiguration().smallestScreenWidthDp); }
+
+    /** rimpicciolisce la scritta finché la parola più lunga (o tutta la riga) ci sta: serve per le lingue con parole lunghe */
+    static void adatta(TextView t, int largo, boolean tutta) {
+        String s = senzaIcone(t.getText().toString());
+        String[] parole = tutta ? new String[]{s} : s.split("\\s+");
+        TextPaint p = new TextPaint(t.getPaint());
+        float dim = t.getTextSize(), minimo = dim * 0.6f;
+        while (dim > minimo) {
+            p.setTextSize(dim);
+            float max = 0;
+            for (String x : parole) max = Math.max(max, p.measureText(x));
+            if (max <= largo) break;
+            dim -= 1;
+        }
+        t.setTextSize(TypedValue.COMPLEX_UNIT_PX, dim);
+    }
+
     /** riga con N pulsanti uguali */
     static LinearLayout riga(Context c, View... v) {
         LinearLayout r = new LinearLayout(c);
         r.setOrientation(LinearLayout.HORIZONTAL);
+        int largo = largoSchermo(c) / v.length - dp(c, 10) - dp(c, 20) / v.length;
+        for (View x : v) {
+            TextView t = x instanceof TextView ? (TextView) x : x instanceof LinearLayout && ((LinearLayout) x).getChildCount() > 1 ? (TextView) ((LinearLayout) x).getChildAt(1) : null;
+            if (t != null) adatta(t, largo - x.getPaddingLeft() - x.getPaddingRight(), false);
+        }
         for (View x : v) r.addView(x, margini(c, 0, ViewGroup.LayoutParams.MATCH_PARENT, 1, 5)); // tutti alti uguali
         return r;
     }
@@ -282,15 +308,15 @@ public class Stile {
                 .setPositiveButton(si, new DialogInterface.OnClickListener() {
                     @Override public void onClick(DialogInterface d, int w) { azione.run(); }
                 })
-                .setNegativeButton("Annulla", null)
+                .setNegativeButton(L.t("Annulla"), null)
                 .show();
     }
 
     static String misura(long b) {
         if (b < 1024) return b + " B";
-        if (b < 1024 * 1024) return String.format(java.util.Locale.ITALY, "%.0f KB", b / 1024.0);
-        if (b < 1024L * 1024 * 1024) return String.format(java.util.Locale.ITALY, "%.1f MB", b / 1048576.0);
-        return String.format(java.util.Locale.ITALY, "%.2f GB", b / 1073741824.0);
+        if (b < 1024 * 1024) return String.format(L.locale(), "%.0f KB", b / 1024.0);
+        if (b < 1024L * 1024 * 1024) return String.format(L.locale(), "%.1f MB", b / 1048576.0);
+        return String.format(L.locale(), "%.2f GB", b / 1073741824.0);
     }
 
     /** barra in alto con freccia indietro e titolo */
@@ -312,6 +338,7 @@ public class Stile {
     }
 
     static void schermata(Activity a) {
+        L.usa(a);
         init(a);
         a.getWindow().setStatusBarColor(SFONDO);
         a.getWindow().setNavigationBarColor(SFONDO);

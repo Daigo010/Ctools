@@ -1,5 +1,13 @@
 # Novità
 
+## 1.5 beta
+
+- Ingranaggio in alto a destra: Opzioni con Lingua e Grafica (i colori prima erano in Strumenti).
+- 8 lingue: italiano, inglese, tedesco, spagnolo, francese, portoghese, giapponese (in prova) e hindi (in prova).
+  All'inizio segue la lingua del telefono; se non c'è, usa l'inglese.
+- Le parole lunghe si rimpiccioliscono da sole per stare nei pulsanti.
+- Icone centrate meglio.
+
 
 ## 1.5
 

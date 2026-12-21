@@ -39,7 +39,7 @@ public class Salva {
             else if ("Movies".equals(tipo)) raccolta = Uri.parse("content://media/external_primary/video/media");
             else raccolta = Uri.parse("content://media/external_primary/downloads");
             Uri u = cr.insert(raccolta, v);
-            if (u == null) throw new Exception("non riesco a creare il file");
+            if (u == null) throw new Exception(L.t("non riesco a creare il file"));
             OutputStream o = cr.openOutputStream(u);
             try { s.scrivi(o); } catch (Exception e) {
                 try { o.close(); } catch (Exception ignored) { }

@@ -142,7 +142,7 @@ public class Cube {
                     String nome = a.shell("settings get global device_name").trim();
                     if (nome.length() == 0 || nome.equals("null") || nome.contains("\n")) nome = a.shell("getprop ro.product.model").trim();
                     String serie = a.shell("getprop ro.serialno", 8000).trim();
-                    if (serieAttesa.length() > 0 && !serieAttesa.equals(serie)) throw new IOException("A questo indirizzo c'è un altro dispositivo.");
+                    if (serieAttesa.length() > 0 && !serieAttesa.equals(serie)) throw new IOException(L.t("A questo indirizzo c'è un altro dispositivo."));
                     synchronized (Cube.class) {
                         if (g != giro.get()) { a.chiudi(); return; }
                         adb = a;
@@ -176,9 +176,9 @@ public class Cube {
 
     static String spiega(Exception e) {
         String m = e.getMessage() == null ? e.toString() : e.getMessage();
-        if (m.contains("Read timed out")) return "Non hai toccato \"Consenti\" sulla TV in tempo. Riprova.";
-        if (m.contains("ECONNREFUSED") || m.contains("refused")) return "La Cube non accetta il collegamento: controlla che il Debug ADB sia attivo.";
-        if (m.contains("timed out") || m.contains("timeout") || m.contains("EHOSTUNREACH")) return "La Cube non risponde: controlla l'indirizzo e che sia sullo stesso Wi-Fi.";
+        if (m.contains("Read timed out")) return L.t("Non hai toccato \"Consenti\" sulla TV in tempo. Riprova.");
+        if (m.contains("ECONNREFUSED") || m.contains("refused")) return L.t("La Cube non accetta il collegamento: controlla che il Debug ADB sia attivo.");
+        if (m.contains("timed out") || m.contains("timeout") || m.contains("EHOSTUNREACH")) return L.t("La Cube non risponde: controlla l'indirizzo e che sia sullo stesso Wi-Fi.");
         return m;
     }
 
@@ -207,7 +207,7 @@ public class Cube {
                 long ora = System.currentTimeMillis();
                 if (ora - ultimoAvviso > 4000 && app != null) {
                     ultimoAvviso = ora;
-                    Stile.avviso(app, voluto ? "Mi ricollego… riprova tra un attimo" : "Cube non collegata");
+                    Stile.avviso(app, voluto ? L.t("Mi ricollego… riprova tra un attimo") : L.t("Cube non collegata"));
                 }
             }
         });
@@ -220,7 +220,7 @@ public class Cube {
             @Override public void run() {
                 final Adb a = adb;
                 if (a == null || !a.vivo) {
-                    if (r != null) ui.post(new Runnable() { @Override public void run() { r.errore(voluto ? "linea caduta, mi ricollego da sola" : "Cube non collegata"); } });
+                    if (r != null) ui.post(new Runnable() { @Override public void run() { r.errore(voluto ? L.t("linea caduta, mi ricollego da sola") : L.t("Cube non collegata")); } });
                     return;
                 }
                 try {
@@ -307,7 +307,7 @@ public class Cube {
                 ui.post(new Runnable() {
                     @Override public void run() {
                         try {
-                            if (trovati == null) r.errore("Il telefono non è collegato a un Wi-Fi"); else r.ok(trovati);
+                            if (trovati == null) r.errore(L.t("Il telefono non è collegato a un Wi-Fi")); else r.ok(trovati);
                         } finally { occupato.decrementAndGet(); }
                     }
                 });

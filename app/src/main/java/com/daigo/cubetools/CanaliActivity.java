@@ -23,7 +23,7 @@ public class CanaliActivity extends Activity {
         LinearLayout l = new LinearLayout(this);
         l.setOrientation(LinearLayout.VERTICAL);
         l.setBackgroundColor(Stile.SFONDO);
-        l.addView(Stile.testata(this, "\uea8d Canali"));
+        l.addView(Stile.testata(this, "\uea8d " + L.t("Canali")));
         ScrollView sc = new ScrollView(this);
         elenco = new LinearLayout(this);
         elenco.setOrientation(LinearLayout.VERTICAL);
@@ -32,7 +32,7 @@ public class CanaliActivity extends Activity {
         l.addView(sc, Stile.lp(-1, 0, 1));
         setContentView(l);
         Cube.ascoltatori.add(ascolto);
-        if (Cube.collegata()) carica(); else elenco.addView(Stile.testo(this, "\uef93 Mi collego…", 18, Stile.TESTO2, false));
+        if (Cube.collegata()) carica(); else elenco.addView(Stile.testo(this, "\uef93 " + L.t("Mi collego…"), 18, Stile.TESTO2, false));
     }
 
     boolean caricato;
@@ -49,7 +49,7 @@ public class CanaliActivity extends Activity {
     void carica() {
         caricato = true;
         elenco.removeAllViews();
-        elenco.addView(Stile.testo(this, "\uef93 Cerco i canali…", 18, Stile.TESTO2, false));
+        elenco.addView(Stile.testo(this, "\uef93 " + L.t("Cerco i canali…"), 18, Stile.TESTO2, false));
         Cube.fai(new Cube.Lavoro<ArrayList<String[]>>() {
             @Override public ArrayList<String[]> fai(Adb a) throws Exception {
                 String r = a.shell("content query --uri content://android.media.tv/channel --projection _id:display_number:display_name:package_name 2>&1");
@@ -65,7 +65,7 @@ public class CanaliActivity extends Activity {
             @Override public void errore(String e) {
                 caricato = false;
                 elenco.removeAllViews();
-                elenco.addView(Stile.testo(CanaliActivity.this, "Errore: " + e, 18, Stile.ROSSO, false));
+                elenco.addView(Stile.testo(CanaliActivity.this, L.t("Errore: {0}", e), 18, Stile.ROSSO, false));
             }
         });
     }
@@ -84,7 +84,7 @@ public class CanaliActivity extends Activity {
     void mostra(ArrayList<String[]> c) {
         elenco.removeAllViews();
         if (c.isEmpty()) {
-            elenco.addView(Stile.testo(this, "Nessun canale trovato.\n\nQui compaiono i canali delle app che li registrano nella guida TV della Cube (per esempio app di TV in diretta). Per i canali italiani puoi usare la tua app TVCUBE.", 18, Stile.TESTO2, false));
+            elenco.addView(Stile.testo(this, L.t("Nessun canale trovato.\n\nQui compaiono i canali delle app che li registrano nella guida TV della Cube (per esempio app di TV in diretta)."), 18, Stile.TESTO2, false));
             return;
         }
         for (final String[] x : c) {
@@ -93,12 +93,12 @@ public class CanaliActivity extends Activity {
             int p = Stile.dp(this, 14);
             r.setPadding(p, p, p, p);
             Stile.sfondo(r, Stile.RIQUADRO, 16);
-            r.addView(Stile.testo(this, (x[1].length() > 0 ? x[1] + "  " : "") + (x[2].length() > 0 ? x[2] : "Canale " + x[0]), 20, Stile.TESTO, true));
+            r.addView(Stile.testo(this, (x[1].length() > 0 ? x[1] + "  " : "") + (x[2].length() > 0 ? x[2] : L.t("Canale {0}", x[0])), 20, Stile.TESTO, true));
             r.addView(Stile.testo(this, x[3], 14, Stile.TESTO2, false));
             r.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View v) {
                     Cube.comando("am start -a android.intent.action.VIEW -d content://android.media.tv/channel/" + x[0]);
-                    Stile.avviso(CanaliActivity.this, "Apro il canale sulla TV");
+                    Stile.avviso(CanaliActivity.this, L.t("Apro il canale sulla TV"));
                 }
             });
             elenco.addView(r, Stile.margini(this, -1, -2, 0, 4));

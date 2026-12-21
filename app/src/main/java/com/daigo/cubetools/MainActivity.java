@@ -103,8 +103,18 @@ public class MainActivity extends Activity {
         nome.setTypeface(Typeface.DEFAULT_BOLD);
         nome.setLetterSpacing(0.06f);
         nomi0.addView(nome);
-        nomi0.addView(Stile.testo(this, "Cube \u00b7 App \u00b7 File \u00b7 Shell", 15, Stile.TESTO2, false));
-        testa.addView(nomi0);
+        TextView sotto = Stile.testo(this, L.t("Cube · App · File · Shell"), 15, Stile.TESTO2, false);
+        Stile.adatta(sotto, Stile.largoSchermo(this) - Stile.dp(this, 160), true);
+        nomi0.addView(sotto);
+        testa.addView(nomi0, Stile.lp(0, -2, 1));
+        // ingranaggio: lingua e grafica
+        Button opzioni = Stile.bottone(this, "\ueb20", Stile.GRIGIO, new View.OnClickListener() { @Override public void onClick(View v) { Strumenti.opzioni(MainActivity.this); } });
+        opzioni.setTextSize(26);
+        opzioni.setPadding(0, 0, 0, 0);
+        opzioni.setMinWidth(0);
+        opzioni.setMinimumWidth(0);
+        opzioni.setContentDescription(L.t("Opzioni"));
+        testa.addView(opzioni, new LinearLayout.LayoutParams(Stile.dp(this, 56), Stile.dp(this, 56)));
         radice.addView(testa);
 
         // ----- barra della Cube in alto -----
@@ -114,10 +124,10 @@ public class MainActivity extends Activity {
         int p = Stile.dp(this, 12);
         barraCube.setPadding(p, p, p, p);
         barraCube.setBackground(Stile.bordato(this, Stile.SFONDO, Stile.ARANCIO, 18));
-        statoCube = Stile.testo(this, "Cube non collegata", 18, Stile.TESTO, true);
+        statoCube = Stile.testo(this, L.t("Cube non collegata"), 18, Stile.TESTO, true);
         statoCube.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { finestraDispositivi(); } });
         barraCube.addView(statoCube, Stile.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        pulsanteCollega = Stile.bottone(this, "Collega", Stile.VERDE, new View.OnClickListener() {
+        pulsanteCollega = Stile.bottone(this, L.t("Collega"), Stile.VERDE, new View.OnClickListener() {
             @Override public void onClick(View v) {
                 if (Cube.collegata() || Cube.ricollego) Cube.scollega(); else finestraDispositivi();
             }
@@ -142,7 +152,7 @@ public class MainActivity extends Activity {
         basso.setOrientation(LinearLayout.HORIZONTAL);
         basso.setBackground(Stile.bordato(this, Stile.SFONDO, Stile.BORDO, 18));
         basso.setPadding(Stile.dp(this, 4), Stile.dp(this, 4), Stile.dp(this, 4), Stile.dp(this, 4));
-        String[][] nomi = {{"\ueb40", "Strumenti"}, {"\ueaff", "App"}, {"\uebef", "Shell"}, {"\ueac5", "Info"}};
+        String[][] nomi = {{"\ueb40", L.t("Strumenti")}, {"\ueaff", L.t("App")}, {"\uebef", L.t("Shell")}, {"\ueac5", L.t("Info")}};
         for (int i = 0; i < 4; i++) {
             final int k = i;
             LinearLayout s = new LinearLayout(this);
@@ -153,6 +163,7 @@ public class MainActivity extends Activity {
             ic.setGravity(Gravity.CENTER);
             TextView sc = Stile.testo(this, nomi[i][1], 15, Stile.TESTO2, true);
             sc.setGravity(Gravity.CENTER);
+            Stile.adatta(sc, (Stile.largoSchermo(this) - Stile.dp(this, 60)) / 4, false);
             s.addView(ic);
             s.addView(sc);
             s.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { mostra(k); } });
@@ -245,10 +256,10 @@ public class MainActivity extends Activity {
         if (Cube.collegata()) return true;
         if (Cube.voluto || Cube.occupato.get() > 0) {
             Cube.sveglia();
-            Stile.avviso(this, "Mi sto collegando… riprova tra un attimo");
+            Stile.avviso(this, L.t("Mi sto collegando… riprova tra un attimo"));
             return false;
         }
-        Stile.avviso(this, "Prima collega la Cube");
+        Stile.avviso(this, L.t("Prima collega la Cube"));
         finestraDispositivi();
         return false;
     }
@@ -287,20 +298,20 @@ public class MainActivity extends Activity {
     void aggiornaStato() {
         if (Cube.collegata()) {
             nonTrovata = false;
-            stato("COLLEGATA", Stile.ARANCIO2, nomeAttuale() + " \u00b7 " + Cube.ip);
-            pulsanteCollega.setText("\uf00a Scollega");
+            stato(L.t("COLLEGATA"), Stile.ARANCIO2, nomeAttuale() + " \u00b7 " + Cube.ip);
+            pulsanteCollega.setText("\uf00a " + L.t("Scollega"));
             Stile.principale(pulsanteCollega, false);
             return;
         }
         if (Cube.occupato.get() > 0) return; // la scritta la mette chi sta collegando
         if (Cube.ricollego) {
-            stato(nonTrovata ? "NON TROVATA" : "MI RICOLLEGO\u2026", nonTrovata ? Stile.ROSSO : Stile.ARANCIO2,
-                    nonTrovata ? nomeAttuale() + ": spenta o Debug ADB disattivo. Riprovo da sola" : nomeAttuale());
-            pulsanteCollega.setText("\uf00a Ferma");
+            stato(nonTrovata ? L.t("NON TROVATA") : L.t("MI RICOLLEGO…"), nonTrovata ? Stile.ROSSO : Stile.ARANCIO2,
+                    nonTrovata ? L.t("{0}: spenta o Debug ADB disattivo. Riprovo da sola", nomeAttuale()) : nomeAttuale());
+            pulsanteCollega.setText("\uf00a " + L.t("Ferma"));
             Stile.principale(pulsanteCollega, false);
         } else {
-            stato("NON COLLEGATA", Stile.ROSSO, "Tocca Collega per iniziare");
-            pulsanteCollega.setText("\uf00a Collega");
+            stato(L.t("NON COLLEGATA"), Stile.ROSSO, L.t("Tocca Collega per iniziare"));
+            pulsanteCollega.setText("\uf00a " + L.t("Collega"));
             Stile.principale(pulsanteCollega, true);
         }
     }
@@ -325,7 +336,7 @@ public class MainActivity extends Activity {
             final boolean attivo = Cube.collegata() && att != null && att.chiave().equals(d.chiave());
             LinearLayout r = new LinearLayout(this);
             r.setGravity(Gravity.CENTER_VERTICAL);
-            Button b = Stile.bottone(this, "\uea8d " + d.titolo() + "\n" + d.ip + (attivo ? " \u00b7 collegato" : ""), Stile.GRIGIO, new View.OnClickListener() {
+            Button b = Stile.bottone(this, "\uea8d " + d.titolo() + "\n" + d.ip + (attivo ? " \u00b7 " + L.t("collegato") : ""), Stile.GRIGIO, new View.OnClickListener() {
                 @Override public void onClick(View v) { fin[0].dismiss(); if (!attivo) passaA(d); }
             });
             b.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
@@ -337,10 +348,10 @@ public class MainActivity extends Activity {
             r.addView(m, Stile.margini(this, Stile.dp(this, 58), -2, 0, 4));
             c.addView(r);
         }
-        c.addView(Stile.bottone(this, "\ueb0b Aggiungi dispositivo", Stile.ARANCIO, new View.OnClickListener() {
+        c.addView(Stile.bottone(this, "\ueb0b " + L.t("Aggiungi dispositivo"), Stile.ARANCIO, new View.OnClickListener() {
             @Override public void onClick(View v) { fin[0].dismiss(); finestraCollega(); }
         }), Stile.margini(this, -1, -2, 0, 4));
-        fin[0] = Stile.dialogo(this, "Dispositivi").setView(sc).setNegativeButton("Chiudi", null).show();
+        fin[0] = Stile.dialogo(this, L.t("Dispositivi")).setView(sc).setNegativeButton(L.t("Chiudi"), null).show();
     }
 
     void passaA(final Dispositivi.D d) {
@@ -361,10 +372,10 @@ public class MainActivity extends Activity {
     }
 
     void modificaDispositivo(final Dispositivi.D d) {
-        Stile.dialogo(this, d.titolo()).setItems(new String[]{"\ueb04 Cambia nome", "\ueb41 Togli dall'elenco"}, new DialogInterface.OnClickListener() {
+        Stile.dialogo(this, d.titolo()).setItems(new String[]{"\ueb04 " + L.t("Cambia nome"), "\ueb41 " + L.t("Togli dall'elenco")}, new DialogInterface.OnClickListener() {
             @Override public void onClick(DialogInterface x, int w) {
                 if (w == 1) {
-                    Stile.conferma(MainActivity.this, "Togliere " + d.titolo() + " dall'elenco?", "Togli", new Runnable() {
+                    Stile.conferma(MainActivity.this, L.t("Togliere {0} dall'elenco?", d.titolo()), L.t("Togli"), new Runnable() {
                         @Override public void run() {
                             Dispositivi.D a = Dispositivi.attuale(MainActivity.this);
                             if (a != null && a.chiave().equals(d.chiave())) { Cube.scollega(); svuotaApp(); }
@@ -374,21 +385,21 @@ public class MainActivity extends Activity {
                     });
                     return;
                 }
-                final EditText e = Stile.campo(MainActivity.this, "Nome");
+                final EditText e = Stile.campo(MainActivity.this, L.t("Nome"));
                 e.setText(d.titolo());
                 FrameLayout f = new FrameLayout(MainActivity.this);
                 int p = Stile.dp(MainActivity.this, 18);
                 f.setPadding(p, p, p, 0);
                 f.addView(e);
-                Stile.dialogo(MainActivity.this, "Cambia nome").setView(f).setPositiveButton("Salva", new DialogInterface.OnClickListener() {
+                Stile.dialogo(MainActivity.this, L.t("Cambia nome")).setView(f).setPositiveButton(L.t("Salva"), new DialogInterface.OnClickListener() {
                     @Override public void onClick(DialogInterface y, int k) {
                         String n = e.getText().toString().trim();
                         if (n.length() > 0) Dispositivi.rinomina(MainActivity.this, d.chiave(), n);
                         aggiornaStato();
                     }
-                }).setNegativeButton("Annulla", null).show();
+                }).setNegativeButton(L.t("Annulla"), null).show();
             }
-        }).setNegativeButton("Chiudi", null).show();
+        }).setNegativeButton(L.t("Chiudi"), null).show();
     }
 
     void finestraCollega() {
@@ -396,37 +407,37 @@ public class MainActivity extends Activity {
         l.setOrientation(LinearLayout.VERTICAL);
         int p = Stile.dp(this, 18);
         l.setPadding(p, p, p, p);
-        l.addView(Stile.testo(this, "Indirizzo del dispositivo. Sulla Fire TV: Impostazioni › La mia Fire TV › Informazioni › Rete.", 16, Stile.TESTO2, false));
-        final EditText ip = Stile.campo(this, "es. 192.168.1.20");
+        l.addView(Stile.testo(this, L.t("Indirizzo del dispositivo. Sulla Fire TV: Impostazioni › La mia Fire TV › Informazioni › Rete."), 16, Stile.TESTO2, false));
+        final EditText ip = Stile.campo(this, L.t("es. 192.168.1.20"));
         ip.setInputType(android.text.InputType.TYPE_CLASS_PHONE);
         l.addView(ip, Stile.margini(this, -1, -2, 0, 6));
         final TextView trovati = Stile.testo(this, "", 16, Stile.TESTO, false);
         final LinearLayout listaTrovati = new LinearLayout(this);
         listaTrovati.setOrientation(LinearLayout.VERTICAL);
-        Button cerca = Stile.bottone(this, "\ueb1c Cerca sulla rete", Stile.ARANCIO, null);
+        Button cerca = Stile.bottone(this, "\ueb1c " + L.t("Cerca sulla rete"), Stile.ARANCIO, null);
         l.addView(cerca, Stile.margini(this, -1, -2, 0, 6));
         l.addView(trovati);
         l.addView(listaTrovati);
-        final AlertDialog d = Stile.dialogo(this, "Collega un dispositivo")
+        final AlertDialog d = Stile.dialogo(this, L.t("Collega un dispositivo"))
                 .setView(l)
-                .setPositiveButton("Collega", new DialogInterface.OnClickListener() {
+                .setPositiveButton(L.t("Collega"), new DialogInterface.OnClickListener() {
                     @Override public void onClick(DialogInterface di, int w) {
                         String s = ip.getText().toString().trim();
                         if (s.length() > 0) collega(s);
                     }
                 })
-                .setNegativeButton("Chiudi", null)
+                .setNegativeButton(L.t("Chiudi"), null)
                 .create();
         cerca.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
-                trovati.setText("\uef93 Cerco… (circa 10 secondi)");
+                trovati.setText("\uef93 " + L.t("Cerco… (circa 10 secondi)"));
                 listaTrovati.removeAllViews();
                 Cube.cerca(new Cube.Risultato<ArrayList<String>>() {
                     @Override public void ok(ArrayList<String> r) {
-                        if (r.isEmpty()) { trovati.setText("Nessun dispositivo con il Debug ADB attivo trovato."); return; }
-                        trovati.setText("Trovati (tocca per collegare):");
+                        if (r.isEmpty()) { trovati.setText(L.t("Nessun dispositivo con il Debug ADB attivo trovato.")); return; }
+                        trovati.setText(L.t("Trovati (tocca per collegare):"));
                         for (final String h : r) {
-                            String etichetta = "Dispositivo " + h;
+                            String etichetta = L.t("Dispositivo {0}", h);
                             for (Dispositivi.D d : Dispositivi.elenco(MainActivity.this)) if (d.ip.equals(h)) etichetta = d.titolo() + " (" + h + ")";
                             Button b = Stile.bottone(MainActivity.this, "\uea8d " + etichetta, Stile.BLU, new View.OnClickListener() {
                                 @Override public void onClick(View v) { d.dismiss(); collega(h); }
@@ -449,14 +460,14 @@ public class MainActivity extends Activity {
     }
 
     void ritrova(final Dispositivi.D d) {
-        stato("CERCO\u2026", Stile.ARANCIO2, d == null ? "Sulla rete Wi-Fi di casa" : d.titolo() + " sulla rete");
+        stato(L.t("CERCO…"), Stile.ARANCIO2, d == null ? L.t("Sulla rete Wi-Fi di casa") : L.t("{0} sulla rete", d.titolo()));
         final int g = Cube.giro.get();
         Cube.cerca(new Cube.Risultato<ArrayList<String>>() {
             @Override public void ok(final ArrayList<String> trovati) {
                 if (g != Cube.giro.get()) return;
                 if (d == null) { // prima volta: nessun dispositivo salvato
                     if (trovati.size() == 1) collega(trovati.get(0));
-                    else if (trovati.isEmpty()) stato("NON TROVATA", Stile.ROSSO, "Cube spenta o Debug ADB disattivo");
+                    else if (trovati.isEmpty()) stato(L.t("NON TROVATA"), Stile.ROSSO, L.t("Cube spenta o Debug ADB disattivo"));
                     else finestraCollega();
                     return;
                 }
@@ -482,7 +493,7 @@ public class MainActivity extends Activity {
             }
             @Override public void errore(String e) {
                 if (g != Cube.giro.get()) return;
-                if (d == null) stato("NON COLLEGATA", Stile.ROSSO, e); else continuaDaSola();
+                if (d == null) stato(L.t("NON COLLEGATA"), Stile.ROSSO, e); else continuaDaSola();
             }
         });
     }
@@ -499,12 +510,12 @@ public class MainActivity extends Activity {
     void collega(String indirizzo) { collega(indirizzo, "", null); }
 
     void collega(String indirizzo, String serie, final Runnable seFallisce) {
-        stato("MI COLLEGO\u2026", Stile.ARANCIO2, indirizzo);
+        stato(L.t("MI COLLEGO…"), Stile.ARANCIO2, indirizzo);
         Cube.collega(this, indirizzo, serie, new Runnable() {
             @Override public void run() {
                 if (isFinishing()) return;
-                attesaTv = Stile.dialogo(MainActivity.this, "Guarda la TV")
-                        .setMessage("Sulla TV è comparso \"Consentire il debug USB?\".\n\nSeleziona \"Consenti sempre da questo computer\" e poi OK con il telecomando.")
+                attesaTv = Stile.dialogo(MainActivity.this, L.t("Guarda la TV"))
+                        .setMessage(L.t("Sulla TV è comparso \"Consentire il debug USB?\".\n\nSeleziona \"Consenti sempre da questo computer\" e poi OK con il telecomando."))
                         .setPositiveButton("Ok", null).show();
             }
         }, new Cube.Risultato<String>() {
@@ -521,10 +532,10 @@ public class MainActivity extends Activity {
                 if (isFinishing()) return;
                 aggiornaStato();
                 if (seFallisce != null) { seFallisce.run(); return; }
-                Stile.dialogo(MainActivity.this, "Non collegata").setMessage(e)
-                        .setPositiveButton("Riprova", new DialogInterface.OnClickListener() {
+                Stile.dialogo(MainActivity.this, L.t("Non collegata")).setMessage(e)
+                        .setPositiveButton(L.t("Riprova"), new DialogInterface.OnClickListener() {
                             @Override public void onClick(DialogInterface d, int w) { finestraCollega(); }
-                        }).setNegativeButton("Chiudi", null).show();
+                        }).setNegativeButton(L.t("Chiudi"), null).show();
             }
         });
     }
@@ -537,45 +548,44 @@ public class MainActivity extends Activity {
         LinearLayout l = new LinearLayout(this);
         l.setOrientation(LinearLayout.VERTICAL);
         l.setPadding(Stile.dp(this, 6), 0, Stile.dp(this, 6), Stile.dp(this, 20));
-        pulsanteRegistra = Stile.pulsante(this, "\ued47", "Registra schermo", Stile.GRIGIO, new View.OnClickListener() { @Override public void onClick(View v) { registra(); } });
-        titolo(l, "Comanda la TV");
+        pulsanteRegistra = Stile.pulsante(this, "\ued47", L.t("Registra schermo"), Stile.GRIGIO, new View.OnClickListener() { @Override public void onClick(View v) { registra(); } });
+        titolo(l, L.t("Comanda la TV"));
         l.addView(Stile.riga(this,
-                Stile.pulsante(this, "\uf792", "Telecomando", Stile.ARANCIO, apri(TelecomandoActivity.class)),
-                Stile.pulsante(this, "\uf1d2", "Gamepad", Stile.GRIGIO, apri(GamepadActivity.class))));
+                Stile.pulsante(this, "\uf792", L.t("Telecomando"), Stile.ARANCIO, apri(TelecomandoActivity.class)),
+                Stile.pulsante(this, "\uf1d2", L.t("Gamepad"), Stile.GRIGIO, apri(GamepadActivity.class))));
         l.addView(Stile.riga(this,
-                Stile.pulsante(this, "\ued18", "Specchio schermo", Stile.GRIGIO, apri(SpecchioActivity.class)),
-                Stile.pulsante(this, "\uf089", "Incolla testo", Stile.ARANCIO, new View.OnClickListener() { @Override public void onClick(View v) { if (serveCube()) incollaTesto(MainActivity.this); } })));
+                Stile.pulsante(this, "\ued18", L.t("Specchio schermo"), Stile.GRIGIO, apri(SpecchioActivity.class)),
+                Stile.pulsante(this, "\uf089", L.t("Incolla testo"), Stile.ARANCIO, new View.OnClickListener() { @Override public void onClick(View v) { if (serveCube()) incollaTesto(MainActivity.this); } })));
         l.addView(Stile.riga(this,
-                Stile.pulsante(this, "\ueade", "Apri un link", Stile.ARANCIO, new View.OnClickListener() { @Override public void onClick(View v) { Strumenti.apriLink(MainActivity.this); } }),
-                Stile.pulsante(this, "\uea8d", "Canali", Stile.GRIGIO, apri(CanaliActivity.class))));
-        titolo(l, "File e app");
+                Stile.pulsante(this, "\ueade", L.t("Apri un link"), Stile.ARANCIO, new View.OnClickListener() { @Override public void onClick(View v) { Strumenti.apriLink(MainActivity.this); } }),
+                Stile.pulsante(this, "\uea8d", L.t("Canali"), Stile.GRIGIO, apri(CanaliActivity.class))));
+        titolo(l, L.t("File e app"));
         l.addView(Stile.riga(this,
-                Stile.pulsante(this, "\ueaad", "Gestore file", Stile.ARANCIO, apri(FileActivity.class)),
-                Stile.pulsante(this, "\uf07b", "Installa APK", Stile.GRIGIO, new View.OnClickListener() { @Override public void onClick(View v) { if (serveCube()) scegliApk(); } })));
+                Stile.pulsante(this, "\ueaad", L.t("Gestore file"), Stile.ARANCIO, apri(FileActivity.class)),
+                Stile.pulsante(this, "\uf07b", L.t("Installa APK"), Stile.GRIGIO, new View.OnClickListener() { @Override public void onClick(View v) { if (serveCube()) scegliApk(); } })));
         l.addView(Stile.riga(this,
-                Stile.pulsante(this, "\uea0b", "Copia di riserva", Stile.GRIGIO, new View.OnClickListener() { @Override public void onClick(View v) { Strumenti.copiaDiRiserva(MainActivity.this); } }),
-                Stile.pulsante(this, "\uf589", "App più pesanti", Stile.ARANCIO, new View.OnClickListener() { @Override public void onClick(View v) { filtroApp = 4; scorriAppDa = 0; mostraApp(); mostra(1); } })));
+                Stile.pulsante(this, "\uea0b", L.t("Copia di riserva"), Stile.GRIGIO, new View.OnClickListener() { @Override public void onClick(View v) { Strumenti.copiaDiRiserva(MainActivity.this); } }),
+                Stile.pulsante(this, "\uf589", L.t("App più pesanti"), Stile.ARANCIO, new View.OnClickListener() { @Override public void onClick(View v) { filtroApp = 4; scorriAppDa = 0; mostraApp(); mostra(1); } })));
         l.addView(Stile.riga(this,
-                Stile.pulsante(this, "\uef8e", "Libera memoria", Stile.ARANCIO, new View.OnClickListener() { @Override public void onClick(View v) { liberaMemoria(); } }),
-                Stile.pulsante(this, "\uee41", "Cancella cache", Stile.GRIGIO, new View.OnClickListener() { @Override public void onClick(View v) { cancellaCache(); } })));
-        titolo(l, "Schermo");
+                Stile.pulsante(this, "\uef8e", L.t("Libera memoria"), Stile.ARANCIO, new View.OnClickListener() { @Override public void onClick(View v) { liberaMemoria(); } }),
+                Stile.pulsante(this, "\uee41", L.t("Cancella cache"), Stile.GRIGIO, new View.OnClickListener() { @Override public void onClick(View v) { cancellaCache(); } })));
+        titolo(l, L.t("Schermo"));
         l.addView(Stile.riga(this,
-                Stile.pulsante(this, "\uea54", "Screenshot", Stile.ARANCIO, new View.OnClickListener() { @Override public void onClick(View v) { screenshot(); } }),
+                Stile.pulsante(this, "\uea54", L.t("Screenshot"), Stile.ARANCIO, new View.OnClickListener() { @Override public void onClick(View v) { screenshot(); } }),
                 pulsanteRegistra));
         l.addView(Stile.riga(this,
-                Stile.pulsante(this, "\uf6d7", "Salvaschermo", Stile.GRIGIO, new View.OnClickListener() { @Override public void onClick(View v) { if (!serveCube()) return; Cube.comando("am start -n com.android.systemui/.Somnambulator"); Stile.avviso(MainActivity.this, "Salvaschermo avviato sulla TV"); } }),
-                Stile.pulsante(this, "\uf2b1", "Scritte sulla TV", Stile.ARANCIO, new View.OnClickListener() { @Override public void onClick(View v) { Strumenti.scritte(MainActivity.this); } })));
-        titolo(l, "Accensione e rete");
+                Stile.pulsante(this, "\uf6d7", L.t("Salvaschermo"), Stile.GRIGIO, new View.OnClickListener() { @Override public void onClick(View v) { if (!serveCube()) return; Cube.comando("am start -n com.android.systemui/.Somnambulator"); Stile.avviso(MainActivity.this, L.t("Salvaschermo avviato sulla TV")); } }),
+                Stile.pulsante(this, "\uf2b1", L.t("Scritte sulla TV"), Stile.ARANCIO, new View.OnClickListener() { @Override public void onClick(View v) { Strumenti.scritte(MainActivity.this); } })));
+        titolo(l, L.t("Accensione e rete"));
         l.addView(Stile.riga(this,
-                Stile.pulsante(this, "\ueb0d", "Accensione", Stile.ARANCIO, new View.OnClickListener() { @Override public void onClick(View v) { menuAlimentazione(); } }),
-                Stile.pulsante(this, "\uf548", "Timer sonno", Stile.GRIGIO, new View.OnClickListener() { @Override public void onClick(View v) { Strumenti.timerSonno(MainActivity.this); } })));
+                Stile.pulsante(this, "\ueb0d", L.t("Accensione"), Stile.ARANCIO, new View.OnClickListener() { @Override public void onClick(View v) { menuAlimentazione(); } }),
+                Stile.pulsante(this, "\uf548", L.t("Timer sonno"), Stile.GRIGIO, new View.OnClickListener() { @Override public void onClick(View v) { Strumenti.timerSonno(MainActivity.this); } })));
         l.addView(Stile.riga(this,
-                Stile.pulsante(this, "\ueaf8", "Standby automatico", Stile.GRIGIO, new View.OnClickListener() { @Override public void onClick(View v) { Strumenti.standby(MainActivity.this); } }),
-                Stile.pulsante(this, "\ueb52", "Prova Wi-Fi", Stile.ARANCIO, new View.OnClickListener() { @Override public void onClick(View v) { Strumenti.provaWifi(MainActivity.this); } })));
+                Stile.pulsante(this, "\ueaf8", L.t("Standby automatico"), Stile.GRIGIO, new View.OnClickListener() { @Override public void onClick(View v) { Strumenti.standby(MainActivity.this); } }),
+                Stile.pulsante(this, "\ueb52", L.t("Prova Wi-Fi"), Stile.ARANCIO, new View.OnClickListener() { @Override public void onClick(View v) { Strumenti.provaWifi(MainActivity.this); } })));
         titolo(l, "Ctools");
         l.addView(Stile.riga(this,
-                Stile.pulsante(this, "\uea8d", "Dispositivi", Stile.ARANCIO, new View.OnClickListener() { @Override public void onClick(View v) { finestraDispositivi(); } }),
-                Stile.pulsante(this, "\ueb01", "Colori", Stile.GRIGIO, new View.OnClickListener() { @Override public void onClick(View v) { Strumenti.colori(MainActivity.this); } })));
+                Stile.pulsante(this, "\uea8d", L.t("Dispositivi"), Stile.ARANCIO, new View.OnClickListener() { @Override public void onClick(View v) { finestraDispositivi(); } })));
         sc.addView(l);
         aggiornaRegistra();
         return sc;
@@ -594,7 +604,7 @@ public class MainActivity extends Activity {
     }
 
     static void incollaTesto(final Activity a) {
-        final EditText e = Stile.campo(a, "Scrivi o incolla qui");
+        final EditText e = Stile.campo(a, L.t("Scrivi o incolla qui"));
         e.setSingleLine(false);
         try {
             android.content.ClipboardManager cm = (android.content.ClipboardManager) a.getSystemService(CLIPBOARD_SERVICE);
@@ -607,32 +617,32 @@ public class MainActivity extends Activity {
         int p = Stile.dp(a, 18);
         f.setPadding(p, p, p, 0);
         f.addView(e);
-        Stile.dialogo(a, "Testo da mandare alla TV")
-                .setMessage("Prima seleziona sulla TV la casella dove scrivere.")
+        Stile.dialogo(a, L.t("Testo da mandare alla TV"))
+                .setMessage(L.t("Prima seleziona sulla TV la casella dove scrivere."))
                 .setView(f)
-                .setPositiveButton("Manda", new DialogInterface.OnClickListener() {
+                .setPositiveButton(L.t("Manda"), new DialogInterface.OnClickListener() {
                     @Override public void onClick(DialogInterface d, int w) {
                         String t = e.getText().toString();
                         if (t.length() > 0) Cube.scriviTasti("input text " + Cube.testoInput(t) + "\n");
                     }
                 })
-                .setNegativeButton("Annulla", null).show();
+                .setNegativeButton(L.t("Annulla"), null).show();
     }
 
     void screenshot() {
         if (!serveCube()) return;
-        Stile.avviso(this, "\uea54 Scatto…");
+        Stile.avviso(this, "\uea54 " + L.t("Scatto…"));
         Cube.fai(new Cube.Lavoro<String>() {
             @Override public String fai(Adb a) throws Exception {
                 final byte[] png = a.exec("screencap -p");
-                if (png.length < 100) throw new Exception("la Cube non ha dato l'immagine");
+                if (png.length < 100) throw new Exception(L.t("la Cube non ha dato l'immagine"));
                 return Salva.salva(MainActivity.this, "Cube_" + Salva.ora() + ".png", "image/png", "Pictures", new Salva.Scrittore() {
                     @Override public void scrivi(OutputStream o) throws Exception { o.write(png); }
                 });
             }
         }, new Cube.Risultato<String>() {
-            @Override public void ok(String dove) { Stile.avviso(MainActivity.this, "Salvato in " + dove); }
-            @Override public void errore(String e) { Stile.avviso(MainActivity.this, "Errore: " + e); }
+            @Override public void ok(String dove) { Stile.avviso(MainActivity.this, L.t("Salvato in {0}", dove)); }
+            @Override public void errore(String e) { Stile.avviso(MainActivity.this, L.t("Errore: {0}", e)); }
         });
     }
 
@@ -641,12 +651,12 @@ public class MainActivity extends Activity {
         TextView ic = (TextView) pulsanteRegistra.getChildAt(0), sc = (TextView) pulsanteRegistra.getChildAt(1);
         if (registrazione != null) {
             ic.setText("\ued4a");
-            sc.setText("Ferma registrazione");
+            sc.setText(L.t("Ferma registrazione"));
             Stile.pieno(pulsanteRegistra, 18);
             Stile.colorePulsante(pulsanteRegistra, true);
         } else {
             ic.setText("\ued47");
-            sc.setText("Registra schermo");
+            sc.setText(L.t("Registra schermo"));
             Stile.sfondo(pulsanteRegistra, Stile.GRIGIO, 18);
             Stile.colorePulsante(pulsanteRegistra, false);
         }
@@ -667,15 +677,15 @@ public class MainActivity extends Activity {
                 @Override public void ok(Adb.Flusso f) {
                     registrazione = f;
                     aggiornaRegistra();
-                    Stile.avviso(MainActivity.this, "\ued47 Registrazione iniziata (massimo 3 minuti). I video protetti (Netflix, Prime…) escono neri.");
+                    Stile.avviso(MainActivity.this, "\ued47 " + L.t("Registrazione iniziata (massimo 3 minuti). I video protetti (Netflix, Prime…) escono neri."));
                 }
-                @Override public void errore(String e) { Stile.avviso(MainActivity.this, "Errore: " + e); }
+                @Override public void errore(String e) { Stile.avviso(MainActivity.this, L.t("Errore: {0}", e)); }
             });
         } else {
             final Adb.Flusso f = registrazione;
             registrazione = null;
             aggiornaRegistra();
-            final ProgressDialog pd = ProgressDialog.show(this, "Fermo la registrazione", "Copio il video sul telefono…", true);
+            final ProgressDialog pd = ProgressDialog.show(this, L.t("Fermo la registrazione"), L.t("Copio il video sul telefono…"), true);
             Cube.fai(new Cube.Lavoro<String>() {
                 @Override public String fai(final Adb a) throws Exception {
                     a.shell("pkill -INT screenrecord || kill -2 $(pidof screenrecord)");
@@ -689,15 +699,15 @@ public class MainActivity extends Activity {
                     return dove;
                 }
             }, new Cube.Risultato<String>() {
-                @Override public void ok(String dove) { pd.dismiss(); Stile.avviso(MainActivity.this, "Video salvato in " + dove); }
-                @Override public void errore(String e) { pd.dismiss(); Stile.avviso(MainActivity.this, "Errore: " + e); }
+                @Override public void ok(String dove) { pd.dismiss(); Stile.avviso(MainActivity.this, L.t("Salvato in {0}", dove)); }
+                @Override public void errore(String e) { pd.dismiss(); Stile.avviso(MainActivity.this, L.t("Errore: {0}", e)); }
             });
         }
     }
 
     void cancellaCache() {
         if (!serveCube()) return;
-        Stile.conferma(this, "Cancellare la cache di tutte le app della Cube?", "Cancella", new Runnable() {
+        Stile.conferma(this, L.t("Cancellare la cache di tutte le app della Cube?"), L.t("Cancella"), new Runnable() {
             @Override public void run() {
                 Cube.fai(new Cube.Lavoro<String>() {
                     @Override public String fai(Adb a) throws Exception {
@@ -705,11 +715,11 @@ public class MainActivity extends Activity {
                         a.shell("pm trim-caches 9999G");
                         String dopo = a.shell("df /data | tail -1");
                         long lp = liberi(prima), ld = liberi(dopo);
-                        return ld > lp && lp > 0 ? "Fatto! Liberati " + Stile.misura((ld - lp) * 1024) : "Fatto!";
+                        return ld > lp && lp > 0 ? L.t("Fatto! Liberati {0}", Stile.misura((ld - lp) * 1024)) : L.t("Fatto!");
                     }
                 }, new Cube.Risultato<String>() {
                     @Override public void ok(String r) { Stile.avviso(MainActivity.this, "\uee41 " + r); }
-                    @Override public void errore(String e) { Stile.avviso(MainActivity.this, "Errore: " + e); }
+                    @Override public void errore(String e) { Stile.avviso(MainActivity.this, L.t("Errore: {0}", e)); }
                 });
             }
         });
@@ -744,7 +754,7 @@ public class MainActivity extends Activity {
 
     void liberaMemoria() {
         if (!serveCube()) return;
-        final ProgressDialog pd = ProgressDialog.show(this, "Libera memoria", "Guardo le app aperte…", true);
+        final ProgressDialog pd = ProgressDialog.show(this, L.t("Libera memoria"), L.t("Guardo le app aperte…"), true);
         Cube.fai(new Cube.Lavoro<Aperte>() {
             @Override public Aperte fai(Adb a) throws Exception {
                 Aperte o = new Aperte();
@@ -764,29 +774,29 @@ public class MainActivity extends Activity {
             }
         }, new Cube.Risultato<Aperte>() {
             @Override public void ok(Aperte o) { pd.dismiss(); if (!isFinishing()) scegliDaChiudere(o); }
-            @Override public void errore(String e) { pd.dismiss(); Stile.avviso(MainActivity.this, "Errore: " + e); }
+            @Override public void errore(String e) { pd.dismiss(); Stile.avviso(MainActivity.this, L.t("Errore: {0}", e)); }
         });
     }
 
     void scegliDaChiudere(final Aperte o) {
         final int n = o.pkg.size();
-        if (n == 0) { Stile.avviso(this, "Nessuna delle tue app è aperta: la memoria è già a posto"); return; }
+        if (n == 0) { Stile.avviso(this, L.t("Nessuna delle tue app è aperta: la memoria è già a posto")); return; }
         final boolean[] si = new boolean[n];
         CharSequence[] voci = new CharSequence[n];
         for (int i = 0; i < n; i++) {
             si[i] = !o.serve.get(i);
-            voci[i] = nomeBello(o.pkg.get(i)) + (o.serve.get(i) ? " (in uso)" : "");
+            voci[i] = nomeBello(o.pkg.get(i)) + (o.serve.get(i) ? " (" + L.t("in uso") + ")" : "");
         }
-        Stile.dialogo(this, "Quali app chiudo?").setMultiChoiceItems(voci, si, new DialogInterface.OnMultiChoiceClickListener() {
+        Stile.dialogo(this, L.t("Quali app chiudo?")).setMultiChoiceItems(voci, si, new DialogInterface.OnMultiChoiceClickListener() {
             @Override public void onClick(DialogInterface d, int k, boolean v) { si[k] = v; }
-        }).setPositiveButton("Chiudi app", new DialogInterface.OnClickListener() {
+        }).setPositiveButton(L.t("Chiudi app"), new DialogInterface.OnClickListener() {
             @Override public void onClick(DialogInterface d, int w) {
                 final ArrayList<String> via = new ArrayList<String>();
                 for (int i = 0; i < n; i++) if (si[i]) via.add(o.pkg.get(i));
                 if (via.isEmpty()) return;
                 chiudiApp(via);
             }
-        }).setNegativeButton("Annulla", null).show();
+        }).setNegativeButton(L.t("Annulla"), null).show();
     }
 
     void chiudiApp(final ArrayList<String> via) {
@@ -796,14 +806,14 @@ public class MainActivity extends Activity {
                 for (String x : via) a.shell("am force-stop " + x);
                 Thread.sleep(1500);
                 long dopo = memoriaLibera(a);
-                return "App chiuse: " + via.size() + (dopo > prima ? ". Liberati " + Stile.misura((dopo - prima) * 1024) : "");
+                return L.t("App chiuse: {0}", via.size()) + (dopo > prima ? ". " + L.t("Liberati {0}", Stile.misura((dopo - prima) * 1024)) : "");
             }
         }, new Cube.Risultato<String>() {
             @Override public void ok(String r) {
                 Stile.avviso(MainActivity.this, r);
                 if (schedaAttiva == 1) caricaApp(); else { appTerze = new ArrayList<String>(); }
             }
-            @Override public void errore(String e) { Stile.avviso(MainActivity.this, "Errore: " + e); }
+            @Override public void errore(String e) { Stile.avviso(MainActivity.this, L.t("Errore: {0}", e)); }
         });
     }
 
@@ -816,19 +826,19 @@ public class MainActivity extends Activity {
 
     void menuAlimentazione() {
         if (!serveCube()) return;
-        final String[] voci = {"\ueb13 Riavvia la Cube", "\ueb0d Spegni la Cube", "\ueaf8 Sospendi (schermo spento)", "\ueb30 Riattiva"};
-        Stile.dialogo(this, "Accensione").setItems(voci, new DialogInterface.OnClickListener() {
+        final String[] voci = {"\ueb13 " + L.t("Riavvia la Cube"), "\ueb0d " + L.t("Spegni la Cube"), "\ueaf8 " + L.t("Sospendi (schermo spento)"), "\ueb30 " + L.t("Riattiva")};
+        Stile.dialogo(this, L.t("Accensione")).setItems(voci, new DialogInterface.OnClickListener() {
             @Override public void onClick(DialogInterface d, int w) {
-                if (w == 0) Stile.conferma(MainActivity.this, "Riavviare la Cube?", "Riavvia", new Runnable() {
-                    @Override public void run() { Cube.comando("reboot"); Stile.avviso(MainActivity.this, "La Cube si riavvia: ricollegati tra un minuto"); }
+                if (w == 0) Stile.conferma(MainActivity.this, L.t("Riavviare la Cube?"), L.t("Riavvia"), new Runnable() {
+                    @Override public void run() { Cube.comando("reboot"); Stile.avviso(MainActivity.this, L.t("La Cube si riavvia: ricollegati tra un minuto")); }
                 });
-                else if (w == 1) Stile.conferma(MainActivity.this, "Spegnere la Cube?", "Spegni", new Runnable() {
+                else if (w == 1) Stile.conferma(MainActivity.this, L.t("Spegnere la Cube?"), L.t("Spegni"), new Runnable() {
                     @Override public void run() { Cube.comando("reboot -p"); }
                 });
                 else if (w == 2) Cube.tasto(223);
                 else Cube.tasto(224);
             }
-        }).setNegativeButton("Annulla", null).show();
+        }).setNegativeButton(L.t("Annulla"), null).show();
     }
 
     // ================= INSTALLA APK =================
@@ -839,7 +849,7 @@ public class MainActivity extends Activity {
         i.setType("*/*");
         i.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"application/vnd.android.package-archive", "application/octet-stream"});
         i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
-        Stile.avviso(this, "Per sceglierne più di uno tieni premuto sul primo");
+        Stile.avviso(this, L.t("Per sceglierne più di uno tieni premuto sul primo"));
         startActivityForResult(i, SCEGLI_APK);
     }
 
@@ -875,7 +885,7 @@ public class MainActivity extends Activity {
         l.setPadding(Stile.dp(this, 8), 0, Stile.dp(this, 8), 0);
         LinearLayout sopra = new LinearLayout(this);
         sopra.setOrientation(LinearLayout.HORIZONTAL);
-        cercaApp = Stile.campo(this, "\ueb1c Cerca app");
+        cercaApp = Stile.campo(this, "\ueb1c " + L.t("Cerca app"));
         cercaApp.addTextChangedListener(new TextWatcher() {
             public void beforeTextChanged(CharSequence s, int a, int b, int c) { }
             public void onTextChanged(CharSequence s, int a, int b, int c) { }
@@ -901,7 +911,7 @@ public class MainActivity extends Activity {
         HorizontalScrollView hs = new HorizontalScrollView(this);
         hs.setHorizontalScrollBarEnabled(false);
         LinearLayout fr = new LinearLayout(this);
-        String[] nf = {"Installate da te", "Di sistema", "Disattivate", "Aperte", "Più pesanti"};
+        String[] nf = {L.t("Installate da te"), L.t("Di sistema"), L.t("Disattivate"), L.t("Aperte"), L.t("Più pesanti")};
         for (int i = 0; i < 5; i++) {
             final int k = i;
             filtri[i] = Stile.bottone(this, nf[i], Stile.GRIGIO, new View.OnClickListener() {
@@ -930,7 +940,7 @@ public class MainActivity extends Activity {
         caricoApp = true;
         if (scorriApp.getScrollY() > 0) scorriAppDa = scorriApp.getScrollY();
         elencoApp.removeAllViews();
-        elencoApp.addView(Stile.testo(this, "\uef93 Leggo le app della Cube…", 18, Stile.TESTO2, false));
+        elencoApp.addView(Stile.testo(this, "\uef93 " + L.t("Leggo le app della Cube…"), 18, Stile.TESTO2, false));
         Cube.fai(new Cube.Lavoro<String>() {
             @Override public String fai(Adb a) throws Exception {
                 String terze = a.shell("pm list packages -3");
@@ -973,7 +983,7 @@ public class MainActivity extends Activity {
             @Override public void errore(String e) {
                 caricoApp = false;
                 elencoApp.removeAllViews();
-                elencoApp.addView(Stile.testo(MainActivity.this, "Errore: " + e, 18, Stile.ROSSO, false));
+                elencoApp.addView(Stile.testo(MainActivity.this, L.t("Errore: {0}", e), 18, Stile.ROSSO, false));
             }
         });
     }
@@ -1051,11 +1061,11 @@ public class MainActivity extends Activity {
         if (!messa) s.remove(pkg);
         Cube.pref(this).edit().putStringSet("preferite", s).apply();
         mostraPreferite();
-        Stile.avviso(this, messa ? "Messa in alto tra le preferite" : "Tolta dalle preferite");
+        Stile.avviso(this, messa ? L.t("Messa in alto tra le preferite") : L.t("Tolta dalle preferite"));
     }
 
     void apriApp(String pkg) {
-        risposta("monkey -p " + pkg + " -c android.intent.category.LEANBACK_LAUNCHER 1 2>&1 | grep -q 'No activities' && monkey -p " + pkg + " -c android.intent.category.LAUNCHER 1", "Aperta sulla TV", false);
+        risposta("monkey -p " + pkg + " -c android.intent.category.LEANBACK_LAUNCHER 1 2>&1 | grep -q 'No activities' && monkey -p " + pkg + " -c android.intent.category.LAUNCHER 1", L.t("Aperta sulla TV"), false);
     }
 
     void mostraApp() {
@@ -1086,43 +1096,43 @@ public class MainActivity extends Activity {
             r.setPadding(p, p, p, p);
             Stile.sfondo(r, Stile.GRIGIO, 16);
             String extra = "";
-            if (appDisattivate.contains(pkg)) extra += "  \uea2e disattivata";
-            if (appAperte.contains(pkg)) extra += "  \uefb1 aperta";
+            if (appDisattivate.contains(pkg)) extra += "  \uea2e " + L.t("disattivata");
+            if (appAperte.contains(pkg)) extra += "  \uefb1 " + L.t("aperta");
             r.addView(Stile.testo(this, nomeBello(pkg) + extra, 19, Stile.TESTO, true));
             Long d = dimensioni.get(pkg);
             r.addView(Stile.testo(this, pkg + (d != null && d > 0 ? "  ·  " + Stile.misura(d) : ""), 14, Stile.TESTO2, false));
             String[] nota = AppNote.di(pkg);
-            if (nota != null && !pkg.startsWith("com.daigo.")) r.addView(Stile.testo(this, nota[1] + "\n\u2192 " + nota[2], 16, Stile.ARANCIO2, false));
-            else if (filtroApp == 2 && nota == null) r.addView(Stile.testo(this, "Non la conosco: se va tutto bene, lasciala com'è", 16, Stile.TESTO2, false));
+            if (nota != null && !pkg.startsWith("com.daigo.")) r.addView(Stile.testo(this, L.t(nota[1]) + "\n\u2192 " + L.t(nota[2]), 16, Stile.ARANCIO2, false));
+            else if (filtroApp == 2 && nota == null) r.addView(Stile.testo(this, L.t("Non la conosco: se va tutto bene, lasciala com'è"), 16, Stile.TESTO2, false));
             r.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { azioniApp(pkg); } });
             elencoApp.addView(r, Stile.margini(this, -1, -2, 0, 4));
         }
-        if (n == 0) elencoApp.addView(Stile.testo(this, Cube.collegata() ? "Nessuna app qui." : "Collega la Cube per vedere le app.", 18, Stile.TESTO2, false));
+        if (n == 0) elencoApp.addView(Stile.testo(this, Cube.collegata() ? L.t("Nessuna app qui.") : L.t("Collega la Cube per vedere le app."), 18, Stile.TESTO2, false));
     }
 
     void azioniApp(final String pkg) {
         final boolean sistema = !appTerze.contains(pkg);
         final boolean dis = appDisattivate.contains(pkg);
-        final String[] voci = {"\ued46 Apri sulla TV", preferite().contains(pkg) ? "\ueb2e Togli dalle preferite" : "\ueb2e Metti tra le preferite", "\ued4a Chiudi (forza l'arresto)", dis ? "\uea67 Riattiva" : "\uea2e Disattiva",
-                "\ueae2 Permessi", "\ueb8b Cancella dati e cache", "\uea96 Scarica l'APK sul telefono", "\ueb41 Disinstalla"};
+        final String[] voci = {"\ued46 " + L.t("Apri sulla TV"), preferite().contains(pkg) ? "\ueb2e " + L.t("Togli dalle preferite") : "\ueb2e " + L.t("Metti tra le preferite"), "\ued4a " + L.t("Chiudi (forza l'arresto)"), dis ? "\uea67 " + L.t("Riattiva") : "\uea2e " + L.t("Disattiva"),
+                "\ueae2 " + L.t("Permessi"), "\ueb8b " + L.t("Cancella dati e cache"), "\uea96 " + L.t("Scarica l'APK sul telefono"), "\ueb41 " + L.t("Disinstalla")};
         Stile.dialogo(this, nomeBello(pkg)).setItems(voci, new DialogInterface.OnClickListener() {
             @Override public void onClick(DialogInterface d, int w) {
                 if (w == 1) { cambiaPreferita(pkg); return; }
                 switch (w > 1 ? w - 1 : w) {
                     case 0: apriApp(pkg); break;
-                    case 1: risposta("am force-stop " + pkg, "Chiusa", true); break;
-                    case 2: risposta(dis ? "pm enable " + pkg : "pm disable-user --user 0 " + pkg, dis ? "Riattivata" : "Disattivata", true); break;
+                    case 1: risposta("am force-stop " + pkg, L.t("Chiusa"), true); break;
+                    case 2: risposta(dis ? "pm enable " + pkg : "pm disable-user --user 0 " + pkg, dis ? L.t("Riattivata") : L.t("Disattivata"), true); break;
                     case 3: permessi(pkg); break;
-                    case 4: Stile.conferma(MainActivity.this, "Cancellare tutti i dati di " + nomeBello(pkg) + "?", "Cancella", new Runnable() {
-                        @Override public void run() { risposta("pm clear " + pkg, "Dati cancellati", true); }
+                    case 4: Stile.conferma(MainActivity.this, L.t("Cancellare tutti i dati di {0}?", nomeBello(pkg)), L.t("Cancella"), new Runnable() {
+                        @Override public void run() { risposta("pm clear " + pkg, L.t("Dati cancellati"), true); }
                     }); break;
                     case 5: scaricaApk(pkg); break;
-                    case 6: Stile.conferma(MainActivity.this, "Disinstallare " + nomeBello(pkg) + "?" + (sistema ? "\n\nÈ un'app di sistema: verrà tolta solo per l'utente (si può rimettere ripristinando la Cube)." : ""), "Disinstalla", new Runnable() {
-                        @Override public void run() { risposta(sistema ? "pm uninstall -k --user 0 " + pkg : "pm uninstall " + pkg, "Disinstallata", true); }
+                    case 6: Stile.conferma(MainActivity.this, L.t("Disinstallare {0}?", nomeBello(pkg)) + (sistema ? "\n\n" + L.t("È un'app di sistema: verrà tolta solo per l'utente (si può rimettere ripristinando la Cube).") : ""), L.t("Disinstalla"), new Runnable() {
+                        @Override public void run() { risposta(sistema ? "pm uninstall -k --user 0 " + pkg : "pm uninstall " + pkg, L.t("Disinstallata"), true); }
                     }); break;
                 }
             }
-        }).setNegativeButton("Chiudi", null).show();
+        }).setNegativeButton(L.t("Chiudi"), null).show();
     }
 
     void risposta(final String cmd, final String messaggio, final boolean ricarica) {
@@ -1131,21 +1141,21 @@ public class MainActivity extends Activity {
         }, new Cube.Risultato<String>() {
             @Override public void ok(String r) {
                 boolean errore = r.toLowerCase().contains("failure") || r.toLowerCase().contains("exception") || r.toLowerCase().contains("error");
-                Stile.avviso(MainActivity.this, errore ? "Non riuscito: " + r : messaggio);
+                Stile.avviso(MainActivity.this, errore ? L.t("Non riuscito: {0}", r) : messaggio);
                 if (ricarica) caricaApp();
             }
-            @Override public void errore(String e) { Stile.avviso(MainActivity.this, "Errore: " + e); }
+            @Override public void errore(String e) { Stile.avviso(MainActivity.this, L.t("Errore: {0}", e)); }
         });
     }
 
     void scaricaApk(final String pkg) {
-        final ProgressDialog pd = ProgressDialog.show(this, "Scarico l'APK", "Copio sul telefono…", true);
+        final ProgressDialog pd = ProgressDialog.show(this, L.t("Scarico l'APK"), L.t("Copio sul telefono…"), true);
         Cube.fai(new Cube.Lavoro<String>() {
             @Override public String fai(final Adb a) throws Exception {
                 String percorsi = a.shell("pm path " + pkg);
                 ArrayList<String> p = new ArrayList<String>();
                 for (String r : percorsi.split("\n")) if (r.trim().startsWith("package:")) p.add(r.trim().substring(8));
-                if (p.isEmpty()) throw new Exception("APK non trovato");
+                if (p.isEmpty()) throw new Exception(L.t("APK non trovato"));
                 StringBuilder dove = new StringBuilder();
                 for (int i = 0; i < p.size(); i++) {
                     final String sorg = p.get(i);
@@ -1157,8 +1167,8 @@ public class MainActivity extends Activity {
                 return dove.toString().trim();
             }
         }, new Cube.Risultato<String>() {
-            @Override public void ok(String dove) { pd.dismiss(); Stile.dialogo(MainActivity.this, "\uea96 Salvato").setMessage(dove).setPositiveButton("Ok", null).show(); }
-            @Override public void errore(String e) { pd.dismiss(); Stile.avviso(MainActivity.this, "Errore: " + e); }
+            @Override public void ok(String dove) { pd.dismiss(); Stile.dialogo(MainActivity.this, "\uea96 " + L.t("Salvato")).setMessage(dove).setPositiveButton("Ok", null).show(); }
+            @Override public void errore(String e) { pd.dismiss(); Stile.avviso(MainActivity.this, L.t("Errore: {0}", e)); }
         });
     }
 
@@ -1182,7 +1192,7 @@ public class MainActivity extends Activity {
             }
         }, new Cube.Risultato<ArrayList<String[]>>() {
             @Override public void ok(ArrayList<String[]> l) {
-                if (l.isEmpty()) { Stile.avviso(MainActivity.this, "Questa app non ha permessi da cambiare"); return; }
+                if (l.isEmpty()) { Stile.avviso(MainActivity.this, L.t("Questa app non ha permessi da cambiare")); return; }
                 LinearLayout c = new LinearLayout(MainActivity.this);
                 c.setOrientation(LinearLayout.VERTICAL);
                 int p = Stile.dp(MainActivity.this, 16);
@@ -1203,9 +1213,9 @@ public class MainActivity extends Activity {
                 }
                 ScrollView s = new ScrollView(MainActivity.this);
                 s.addView(c);
-                Stile.dialogo(MainActivity.this, "\ueae2 Permessi di " + nomeBello(pkg)).setView(s).setPositiveButton("Fatto", null).show();
+                Stile.dialogo(MainActivity.this, "\ueae2 " + L.t("Permessi di {0}", nomeBello(pkg))).setView(s).setPositiveButton(L.t("Fatto"), null).show();
             }
-            @Override public void errore(String e) { Stile.avviso(MainActivity.this, "Errore: " + e); }
+            @Override public void errore(String e) { Stile.avviso(MainActivity.this, L.t("Errore: {0}", e)); }
         });
     }
 
@@ -1215,25 +1225,26 @@ public class MainActivity extends Activity {
         LinearLayout l = new LinearLayout(this);
         l.setOrientation(LinearLayout.VERTICAL);
         l.setPadding(Stile.dp(this, 8), 0, Stile.dp(this, 8), Stile.dp(this, 96));
-        campoShell = Stile.campo(this, "Comando, es. getprop ro.product.model");
+        campoShell = Stile.campo(this, L.t("Comando, es. getprop ro.product.model"));
         campoShell.setTypeface(Typeface.MONOSPACE);
         l.addView(campoShell, Stile.margini(this, -1, -2, 0, 4));
-        Button esegui = Stile.bottone(this, "\ued46 Esegui", Stile.VERDE, new View.OnClickListener() {
+        Button esegui = Stile.bottone(this, "\ued46 " + L.t("Esegui"), Stile.VERDE, new View.OnClickListener() {
             @Override public void onClick(View v) { eseguiShell(campoShell.getText().toString()); }
         });
         Stile.principale(esegui, true);
         LinearLayout tasti = Stile.riga(this,
                 esegui,
-                Stile.bottone(this, "\ueb62 Salva", Stile.GRIGIO, new View.OnClickListener() {
+                Stile.bottone(this, "\ueb62 " + L.t("Salva"), Stile.GRIGIO, new View.OnClickListener() {
                     @Override public void onClick(View v) { salvaComando(); }
                 }),
-                Stile.bottone(this, "\ueb8b Pulisci", Stile.GRIGIO, new View.OnClickListener() {
+                Stile.bottone(this, "\ueb8b " + L.t("Pulisci"), Stile.GRIGIO, new View.OnClickListener() {
                     @Override public void onClick(View v) { uscitaShell.setText(""); }
                 }));
         for (int i = 0; i < 3; i++) {
             Button b = (Button) tasti.getChildAt(i);
             b.setTextSize(16);
             b.setPadding(Stile.dp(this, 4), Stile.dp(this, 10), Stile.dp(this, 4), Stile.dp(this, 10));
+            Stile.adatta(b, (Stile.largoSchermo(this) - Stile.dp(this, 70)) / 3, false);
         }
         l.addView(tasti);
         HorizontalScrollView hm = new HorizontalScrollView(this);
@@ -1285,7 +1296,7 @@ public class MainActivity extends Activity {
             });
             b.setOnLongClickListener(new View.OnLongClickListener() {
                 @Override public boolean onLongClick(View v) {
-                    Stile.conferma(MainActivity.this, "Togliere il comando \"" + nome + "\"?", "Togli", new Runnable() {
+                    Stile.conferma(MainActivity.this, L.t("Togliere il comando {0}?", "\"" + nome + "\""), L.t("Togli"), new Runnable() {
                         @Override public void run() {
                             org.json.JSONArray x = comandi();
                             x.remove(k);
@@ -1302,9 +1313,9 @@ public class MainActivity extends Activity {
 
     void salvaComando() {
         final String cmd = campoShell.getText().toString().trim();
-        if (cmd.length() == 0) { Stile.avviso(this, "Prima scrivi il comando"); return; }
-        final EditText e = Stile.campo(this, "Nome del pulsante");
-        Stile.dialogo(this, "Salva il comando").setView(Strumenti.incornicia(this, e)).setPositiveButton("Salva", new DialogInterface.OnClickListener() {
+        if (cmd.length() == 0) { Stile.avviso(this, L.t("Prima scrivi il comando")); return; }
+        final EditText e = Stile.campo(this, L.t("Nome del pulsante"));
+        Stile.dialogo(this, L.t("Salva il comando")).setView(Strumenti.incornicia(this, e)).setPositiveButton(L.t("Salva"), new DialogInterface.OnClickListener() {
             @Override public void onClick(DialogInterface d, int w) {
                 String n = e.getText().toString().trim();
                 try {
@@ -1312,9 +1323,9 @@ public class MainActivity extends Activity {
                     Cube.pref(MainActivity.this).edit().putString("comandi", t).apply();
                 } catch (Exception ignored) { }
                 mostraComandi();
-                Stile.avviso(MainActivity.this, "Salvato. Per toglierlo tieni premuto il pulsante");
+                Stile.avviso(MainActivity.this, L.t("Salvato. Per toglierlo tieni premuto il pulsante"));
             }
-        }).setNegativeButton("Annulla", null).show();
+        }).setNegativeButton(L.t("Annulla"), null).show();
     }
 
     void eseguiShell(final String c) {
@@ -1324,7 +1335,7 @@ public class MainActivity extends Activity {
             @Override public String fai(Adb a) throws Exception { return a.shell(c + " 2>&1"); }
         }, new Cube.Risultato<String>() {
             @Override public void ok(String r) { fineShell(r); }
-            @Override public void errore(String e) { fineShell("Errore: " + e + "\n"); }
+            @Override public void errore(String e) { fineShell(L.t("Errore: {0}", e) + "\n"); }
         });
     }
 
@@ -1342,14 +1353,14 @@ public class MainActivity extends Activity {
         LinearLayout l = new LinearLayout(this);
         l.setOrientation(LinearLayout.VERTICAL);
         l.setPadding(Stile.dp(this, 10), 0, Stile.dp(this, 10), Stile.dp(this, 100));
-        infoTesto = Stile.testo(this, "Collega la Cube per vedere le informazioni.", 18, Stile.TESTO, false);
+        infoTesto = Stile.testo(this, L.t("Collega la Cube per vedere le informazioni."), 18, Stile.TESTO, false);
         LinearLayout r0 = riquadroInfo(l);
         r0.addView(infoTesto);
-        etCpu = new TextView(this); barraCpu = barra(); aggiungiMisura(l, "\uef8e Processore (CPU)", etCpu, barraCpu);
-        etRam = new TextView(this); barraRam = barra(); aggiungiMisura(l, "\uea96 Memoria (RAM)", etRam, barraRam);
-        etDisco = new TextView(this); barraDisco = barra(); aggiungiMisura(l, "\uea88 Spazio", etDisco, barraDisco);
+        etCpu = new TextView(this); barraCpu = barra(); aggiungiMisura(l, "\uef8e " + L.t("Processore (CPU)"), etCpu, barraCpu);
+        etRam = new TextView(this); barraRam = barra(); aggiungiMisura(l, "\uea96 " + L.t("Memoria (RAM)"), etRam, barraRam);
+        etDisco = new TextView(this); barraDisco = barra(); aggiungiMisura(l, "\uea88 " + L.t("Spazio"), etDisco, barraDisco);
         LinearLayout r = riquadroInfo(l);
-        r.addView(Stile.testo(this, "\ueb54 Rete", 19, Stile.TESTO, true));
+        r.addView(Stile.testo(this, "\ueb54 " + L.t("Rete"), 19, Stile.TESTO, true));
         etRete = Stile.testo(this, "—", 18, Stile.TESTO2, false);
         r.addView(etRete);
         sc.addView(l);
@@ -1403,7 +1414,7 @@ public class MainActivity extends Activity {
                 try { leggiInfo(r); } catch (Exception ignored) { }
                 if (schedaAttiva == 3 && visibile) Cube.ui.postDelayed(giroInfo, 2000);
             }
-            @Override public void errore(String e) { infoInCorso = false; infoTesto.setText("Errore: " + e); }
+            @Override public void errore(String e) { infoInCorso = false; infoTesto.setText(L.t("Errore: {0}", e)); }
         });
     }
 
@@ -1413,9 +1424,9 @@ public class MainActivity extends Activity {
         long sec = (long) Double.parseDouble(p[3].trim().split("\\s+")[0]);
         String temp = p[9].trim();
         String testoTemp = "";
-        try { long t = Long.parseLong(temp); testoTemp = "\n\ueb38 Temperatura: " + (t > 1000 ? t / 1000 : t) + " °C"; } catch (Exception ignored) { }
+        try { long t = Long.parseLong(temp); testoTemp = "\n\ueb38 " + L.t("Temperatura: {0} °C", t > 1000 ? t / 1000 : t); } catch (Exception ignored) { }
         String[] cpuInfo = p[10].trim().split("\n");
-        infoTesto.setText("\uea8d " + modello + "\n" + (fireos.length() > 0 ? fireos : "Fire OS") + " (Android " + android + ")\n\ueb0d Accesa da " + (sec / 3600) + " h " + ((sec % 3600) / 60) + " min"
+        infoTesto.setText("\uea8d " + modello + "\n" + (fireos.length() > 0 ? fireos : "Fire OS") + " (Android " + android + ")\n\ueb0d " + L.t("Accesa da {0} h {1} min", sec / 3600, (sec % 3600) / 60)
                 + testoTemp + "\n\ueb20 " + (cpuInfo.length > 1 ? cpuInfo[1].trim() + " core · " : "") + cpuInfo[0].trim());
         // CPU
         String[] c = p[4].trim().split("\\s+");
@@ -1424,10 +1435,10 @@ public class MainActivity extends Activity {
         if (cpuTot0 > 0 && tot > cpuTot0) {
             int uso = (int) (100 - (idle - cpuIdle0) * 100 / (tot - cpuTot0));
             uso = Math.max(0, Math.min(100, uso));
-            etCpu.setText(uso + "% in uso");
+            etCpu.setText(L.t("{0}% in uso", uso));
             barraCpu.setProgress(uso);
             colore(barraCpu, uso);
-        } else etCpu.setText("misuro…");
+        } else etCpu.setText(L.t("misuro…"));
         cpuTot0 = tot; cpuIdle0 = idle;
         // RAM
         long totale = 0, disponibile = 0;
@@ -1439,7 +1450,7 @@ public class MainActivity extends Activity {
         }
         if (totale > 0) {
             int uso = (int) ((totale - disponibile) * 100 / totale);
-            etRam.setText(Stile.misura((totale - disponibile) * 1024) + " usati di " + Stile.misura(totale * 1024) + " (" + uso + "%)");
+            etRam.setText(L.t("{0} usati di {1}", Stile.misura((totale - disponibile) * 1024), Stile.misura(totale * 1024)) + " (" + uso + "%)");
             barraRam.setProgress(uso);
             colore(barraRam, uso);
         }
@@ -1447,7 +1458,7 @@ public class MainActivity extends Activity {
         String[] d = p[6].trim().split("\\s+");
         long dt = Long.parseLong(d[1]), du = Long.parseLong(d[2]);
         int ud = (int) (du * 100 / Math.max(1, dt));
-        etDisco.setText(Stile.misura(du * 1024) + " usati di " + Stile.misura(dt * 1024) + "\nLiberi: " + Stile.misura((dt - du) * 1024));
+        etDisco.setText(L.t("{0} usati di {1}", Stile.misura(du * 1024), Stile.misura(dt * 1024)) + "\n" + L.t("Liberi: {0}", Stile.misura((dt - du) * 1024)));
         barraDisco.setProgress(ud);
         colore(barraDisco, ud);
         // rete
@@ -1468,7 +1479,7 @@ public class MainActivity extends Activity {
         }
         reteRx0 = rx; reteTx0 = tx; reteOra0 = ora;
         String ipTesto = p[8].trim().replaceAll("\\s+", " ");
-        etRete.setText("Indirizzo: " + Cube.ip + velocita + "\nRicevuti: " + Stile.misura(rx) + " · Inviati: " + Stile.misura(tx)
+        etRete.setText(L.t("Indirizzo: {0}", Cube.ip) + velocita + "\n" + L.t("Ricevuti: {0} · Inviati: {1}", Stile.misura(rx), Stile.misura(tx))
                 + (ipTesto.length() > 0 ? "\n" + ipTesto : ""));
     }
 

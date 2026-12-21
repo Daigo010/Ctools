@@ -19,13 +19,17 @@ Niente pubblicità, niente account, niente server.
 - **Shell** con comandi salvati.
 - Più dispositivi, ricollegamento automatico, 6 combinazioni di colori.
 
-L'app è in italiano.
+- **8 lingue:** italiano, inglese, tedesco, spagnolo, francese, portoghese, giapponese (in prova), hindi (in prova).
+
+Versione attuale: **1.5 beta**. Se trovi un errore o una traduzione strana, apri una segnalazione (Issues).
 
 ## Cosa serve
 
 - Un telefono con **Android 7 o più nuovo**.
 - Una **Fire TV** con il Debug ADB attivo. L'app è nata e usata su una Fire TV Cube di 3ª generazione. Su altri dispositivi con ADB di rete (porta 5555) può funzionare, ma non è garantito.
 - Telefono e TV sulla **stessa rete Wi-Fi**.
+
+**Non compatibili:** i modelli con **Vega OS**, che non è Android. Sono Fire TV Stick 4K Select, Fire TV Stick HD del 2026 (quella con Wi-Fi 6) e Fire TV Stick 4K del 2026 (3ª generazione). Per controllare: Impostazioni › La mia Fire TV › Informazioni. Se la versione comincia con "1." è Vega OS.
 
 ## Come si usa
 
@@ -60,11 +64,15 @@ Progetto indipendente, non collegato ad Amazon. Fire TV è un marchio di Amazon.
 ## English
 
 **Free Android app to control a Fire TV from your phone over your home Wi-Fi.**
-No ads, no account, no server. The interface is in Italian.
+No ads, no account, no server. Available in English, German, Spanish, French, Portuguese, Italian, Japanese (beta) and Hindi (beta).
+
+Current version: **1.5 beta**. The translations have not been reviewed by native speakers: corrections are welcome (files in `app/src/main/assets/lingue`).
 
 **Features:** remote control with mouse and text input, gamepad, screen mirroring, app manager (open, stop, disable, uninstall, permissions, APK download), multi-APK install, APK backup, file manager, screenshots and screen recording, sleep timer, auto-standby, open links on the TV, Wi-Fi speed test between phone and TV, device info, shell with saved commands, multiple devices, automatic reconnection, 6 colour themes.
 
 **Requirements:** Android 7+ phone and a Fire TV with ADB debugging enabled, on the same Wi-Fi. Developed and used on a Fire TV Cube (3rd gen); other devices with network ADB (port 5555) may work but are not guaranteed.
+
+**Not compatible:** models running **Vega OS**, which is not Android: Fire TV Stick 4K Select, Fire TV Stick HD (2026, Wi-Fi 6) and Fire TV Stick 4K (2026, 3rd gen). To check: Settings › My Fire TV › About. A version starting with "1." is Vega OS.
 
 **How it works:** the ADB protocol is implemented from scratch in plain Java, with no external libraries. The ADB key is generated on the phone and stays in the app's private storage.
 

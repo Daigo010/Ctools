@@ -33,7 +33,7 @@ public class GamepadActivity extends Activity {
 
         LinearLayout sopra = new LinearLayout(this);
         sopra.addView(tasto("L1", 102, Stile.GRIGIO), Stile.margini(this, 0, -2, 1, 4));
-        Button esci = Stile.bottone(this, "\ueb55 Esci", Stile.ROSSO, new View.OnClickListener() {
+        Button esci = Stile.bottone(this, "\ueb55 " + L.t("Esci"), Stile.ROSSO, new View.OnClickListener() {
             @Override public void onClick(View v) { finish(); }
         });
         sopra.addView(tasto("Select", 109, Stile.GRIGIO), Stile.margini(this, 0, -2, 1, 4));

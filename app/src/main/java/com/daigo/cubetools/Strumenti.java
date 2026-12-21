@@ -24,6 +24,60 @@ import java.util.LinkedHashMap;
 /** Strumenti aggiunti: colori, più APK insieme, copia di riserva, timer sonno, standby, link, scritte, prova Wi-Fi. */
 public class Strumenti {
 
+    // ================= OPZIONI (ingranaggio) =================
+
+    static void opzioni(final MainActivity a) {
+        LinearLayout c = new LinearLayout(a);
+        c.setOrientation(LinearLayout.VERTICAL);
+        int p = Stile.dp(a, 14);
+        c.setPadding(p, p, p, p);
+        final AlertDialog[] fin = {null};
+        String l = L.scelta(a).length() == 0 ? L.t("Come il telefono") : L.nome(L.lingua);
+        Button b1 = Stile.bottone(a, "\uebbe " + L.t("Lingua") + "\n" + l, Stile.ARANCIO, new View.OnClickListener() {
+            @Override public void onClick(View v) { fin[0].dismiss(); lingue(a); }
+        });
+        Button b2 = Stile.bottone(a, "\ueb01 " + L.t("Grafica") + "\n" + L.t(Stile.TEMI[Stile.tema][0]), Stile.ARANCIO, new View.OnClickListener() {
+            @Override public void onClick(View v) { fin[0].dismiss(); colori(a); }
+        });
+        c.addView(b1, Stile.margini(a, -1, -2, 0, 5));
+        c.addView(b2, Stile.margini(a, -1, -2, 0, 5));
+        String ver = "";
+        try { ver = " " + a.getPackageManager().getPackageInfo(a.getPackageName(), 0).versionName; } catch (Exception ignored) { }
+        android.widget.TextView t = Stile.testo(a, "Ctools" + ver, 14, Stile.TESTO2, false);
+        t.setGravity(android.view.Gravity.CENTER);
+        c.addView(t, Stile.margini(a, -1, -2, 0, 6));
+        ScrollView s = new ScrollView(a);
+        s.addView(c);
+        fin[0] = Stile.dialogo(a, "\ueb20 " + L.t("Opzioni")).setView(s).setNegativeButton(L.t("Chiudi"), null).show();
+    }
+
+    static void lingue(final MainActivity a) {
+        LinearLayout c = new LinearLayout(a);
+        c.setOrientation(LinearLayout.VERTICAL);
+        int p = Stile.dp(a, 14);
+        c.setPadding(p, p, p, p);
+        final AlertDialog[] fin = {null};
+        final String ora = L.scelta(a);
+        for (int k = -1; k < L.LINGUE.length; k++) {
+            final String cod = k < 0 ? "" : L.LINGUE[k][0];
+            boolean si = cod.equals(ora);
+            Button b = Stile.bottone(a, (si ? "\uea67 " : "") + (k < 0 ? L.t("Come il telefono") : L.LINGUE[k][1]), Stile.GRIGIO, new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    fin[0].dismiss();
+                    if (cod.equals(ora)) return;
+                    Cube.pref(a).edit().putString("lingua", cod).apply();
+                    L.usa(a);
+                    a.recreate();
+                }
+            });
+            if (si) Stile.principale(b, true);
+            c.addView(b, Stile.margini(a, -1, -2, 0, 4));
+        }
+        ScrollView s = new ScrollView(a);
+        s.addView(c);
+        fin[0] = Stile.dialogo(a, L.t("Scegli la lingua")).setView(s).setNegativeButton(L.t("Chiudi"), null).show();
+    }
+
     // ================= COLORI =================
 
     static void colori(final MainActivity a) {
@@ -35,7 +89,7 @@ public class Strumenti {
         for (int k = 0; k < Stile.TEMI.length; k++) {
             final int n = k;
             int sfondo = android.graphics.Color.parseColor(Stile.TEMI[k][1]), acceso = android.graphics.Color.parseColor(Stile.TEMI[k][5]);
-            Button b = Stile.bottone(a, (k == Stile.tema ? "\uea67 " : "\ueb01 ") + Stile.TEMI[k][0], Stile.GRIGIO, new View.OnClickListener() {
+            Button b = Stile.bottone(a, (k == Stile.tema ? "\uea67 " : "\ueb01 ") + L.t(Stile.TEMI[k][0]), Stile.GRIGIO, new View.OnClickListener() {
                 @Override public void onClick(View v) {
                     fin[0].dismiss();
                     if (n == Stile.tema) return;
@@ -52,7 +106,7 @@ public class Strumenti {
         }
         ScrollView s = new ScrollView(a);
         s.addView(c);
-        fin[0] = Stile.dialogo(a, "Scegli i colori").setView(s).setNegativeButton("Chiudi", null).show();
+        fin[0] = Stile.dialogo(a, L.t("Scegli i colori")).setView(s).setNegativeButton(L.t("Chiudi"), null).show();
     }
 
     // ================= INSTALLA PIÙ APK =================
@@ -92,7 +146,7 @@ public class Strumenti {
         }
         final ArrayList<Pacco> l = new ArrayList<Pacco>(m.values());
         final ProgressDialog pd = new ProgressDialog(a);
-        pd.setTitle("Installo sulla Cube");
+        pd.setTitle(L.t("Installo sulla Cube"));
         pd.setMessage("…");
         pd.setCancelable(false);
         pd.show();
@@ -102,7 +156,7 @@ public class Strumenti {
                 StringBuilder male = new StringBuilder();
                 int n = 0;
                 for (Pacco x : l) {
-                    String testa = (l.size() > 1 ? (++n) + " di " + l.size() + ": " : "") + x.nome;
+                    String testa = (l.size() > 1 ? L.t("{0} di {1}", ++n, l.size()) + ": " : "") + x.nome;
                     String r;
                     try { r = una(a, adb, x, testa, pd); } catch (Exception e) {
                         if (!adb.vivo) throw e;
@@ -116,11 +170,11 @@ public class Strumenti {
             @Override public void ok(String male) {
                 chiudi(pd);
                 if (a.isFinishing()) return;
-                String t = riuscite[0] == 0 ? "\uea6a Non installata" : "\uea67 Installate: " + riuscite[0] + " di " + l.size();
-                Stile.dialogo(a, t).setMessage(male.length() == 0 ? "Tutto a posto." : "Non riuscite:" + male).setPositiveButton("Ok", null).show();
+                String t = riuscite[0] == 0 ? "\uea6a " + L.t("Non installata") : "\uea67 " + L.t("Installate: {0} di {1}", riuscite[0], l.size());
+                Stile.dialogo(a, t).setMessage(male.length() == 0 ? L.t("Tutto a posto.") : L.t("Non riuscite:") + male).setPositiveButton("Ok", null).show();
                 if (riuscite[0] > 0 && dopo != null) dopo.run();
             }
-            @Override public void errore(String e) { chiudi(pd); Stile.avviso(a, "Errore: " + e); }
+            @Override public void errore(String e) { chiudi(pd); Stile.avviso(a, L.t("Errore: {0}", e)); }
         });
     }
 
@@ -135,11 +189,11 @@ public class Strumenti {
                 InputStream in = a.getContentResolver().openInputStream(u);
                 try {
                     adb.invia(in, t, new Adb.Avanzamento() {
-                        @Override public void fatto(final long b) { scrivi(pd, testa + "\nCopio… " + (tot > 0 ? (b * 100 / tot) + "%" : Stile.misura(b))); }
+                        @Override public void fatto(final long b) { scrivi(pd, testa + "\n" + L.t("Copio…") + " " + (tot > 0 ? (b * 100 / tot) + "%" : Stile.misura(b))); }
                     });
                 } finally { in.close(); }
             }
-            scrivi(pd, testa + "\nInstallo… (può volerci un minuto)");
+            scrivi(pd, testa + "\n" + L.t("Installo… (può volerci un minuto)"));
             if (temp.size() == 1) return adb.shell("pm install -r -g " + temp.get(0) + " 2>&1").trim();
             String s = adb.shell("pm install-create -r -g 2>&1");
             int i = s.indexOf('['), j = s.indexOf(']');
@@ -156,13 +210,13 @@ public class Strumenti {
     }
 
     static String spiega(String r) {
-        if (r.contains("UPDATE_INCOMPATIBLE") || r.contains("signatures do not match")) return "C'è già una versione con un'altra firma: prima disinstalla quella.";
-        if (r.contains("VERSION_DOWNGRADE")) return "Sulla Cube c'è già una versione più nuova.";
-        if (r.contains("INSUFFICIENT_STORAGE") || r.contains("No space")) return "Spazio finito sulla Cube.";
-        if (r.contains("OLDER_SDK")) return "Vuole un Android più nuovo di quello della Cube.";
-        if (r.contains("NO_MATCHING_ABIS")) return "Non è fatta per il processore della Cube.";
-        if (r.contains("MISSING_SPLIT")) return "Manca un pezzo: scegli insieme tutti i file di questa app.";
-        if (r.contains("PARSE") || r.contains("NOT_APK") || r.contains("parse")) return "Il file non è un APK valido o è rovinato.";
+        if (r.contains("UPDATE_INCOMPATIBLE") || r.contains("signatures do not match")) return L.t("C'è già una versione con un'altra firma: prima disinstalla quella.");
+        if (r.contains("VERSION_DOWNGRADE")) return L.t("Sulla Cube c'è già una versione più nuova.");
+        if (r.contains("INSUFFICIENT_STORAGE") || r.contains("No space")) return L.t("Spazio finito sulla Cube.");
+        if (r.contains("OLDER_SDK")) return L.t("Vuole un Android più nuovo di quello della Cube.");
+        if (r.contains("NO_MATCHING_ABIS")) return L.t("Non è fatta per il processore della Cube.");
+        if (r.contains("MISSING_SPLIT")) return L.t("Manca un pezzo: scegli insieme tutti i file di questa app.");
+        if (r.contains("PARSE") || r.contains("NOT_APK") || r.contains("parse")) return L.t("Il file non è un APK valido o è rovinato.");
         return r.trim();
     }
 
@@ -170,7 +224,7 @@ public class Strumenti {
 
     static void copiaDiRiserva(final MainActivity a) {
         if (!a.serveCube()) return;
-        final ProgressDialog pd = ProgressDialog.show(a, "Copia di riserva", "Leggo le app…", true);
+        final ProgressDialog pd = ProgressDialog.show(a, L.t("Copia di riserva"), L.t("Leggo le app…"), true);
         Cube.fai(new Cube.Lavoro<ArrayList<String>>() {
             @Override public ArrayList<String> fai(Adb adb) throws Exception {
                 ArrayList<String> l = MainActivity.pacchetti(adb.shell("pm list packages -3"));
@@ -181,31 +235,31 @@ public class Strumenti {
             @Override public void ok(final ArrayList<String> l) {
                 chiudi(pd);
                 if (a.isFinishing()) return;
-                if (l.isEmpty()) { Stile.avviso(a, "Nessuna app da salvare"); return; }
+                if (l.isEmpty()) { Stile.avviso(a, L.t("Nessuna app da salvare")); return; }
                 final boolean[] si = new boolean[l.size()];
                 CharSequence[] voci = new CharSequence[l.size()];
                 for (int i = 0; i < si.length; i++) { si[i] = true; voci[i] = MainActivity.nomeBello(l.get(i)); }
-                Stile.dialogo(a, "Quali app salvo sul telefono?").setMultiChoiceItems(voci, si, new DialogInterface.OnMultiChoiceClickListener() {
+                Stile.dialogo(a, L.t("Quali app salvo sul telefono?")).setMultiChoiceItems(voci, si, new DialogInterface.OnMultiChoiceClickListener() {
                     @Override public void onClick(DialogInterface d, int k, boolean v) { si[k] = v; }
-                }).setPositiveButton("Salva", new DialogInterface.OnClickListener() {
+                }).setPositiveButton(L.t("Salva"), new DialogInterface.OnClickListener() {
                     @Override public void onClick(DialogInterface d, int w) {
                         ArrayList<String> x = new ArrayList<String>();
                         for (int i = 0; i < si.length; i++) if (si[i]) x.add(l.get(i));
                         if (!x.isEmpty()) salvaApp(a, x);
                     }
-                }).setNegativeButton("Annulla", null).show();
+                }).setNegativeButton(L.t("Annulla"), null).show();
             }
-            @Override public void errore(String e) { chiudi(pd); Stile.avviso(a, "Errore: " + e); }
+            @Override public void errore(String e) { chiudi(pd); Stile.avviso(a, L.t("Errore: {0}", e)); }
         });
     }
 
     static void salvaApp(final MainActivity a, final ArrayList<String> l) {
         final boolean[] ferma = {false};
         final ProgressDialog pd = new ProgressDialog(a);
-        pd.setTitle("Copia di riserva");
+        pd.setTitle(L.t("Copia di riserva"));
         pd.setMessage("…");
         pd.setCancelable(false);
-        pd.setButton(DialogInterface.BUTTON_NEGATIVE, "Ferma", new DialogInterface.OnClickListener() {
+        pd.setButton(DialogInterface.BUTTON_NEGATIVE, L.t("Ferma"), new DialogInterface.OnClickListener() {
             @Override public void onClick(DialogInterface d, int w) { ferma[0] = true; }
         });
         pd.show();
@@ -217,10 +271,10 @@ public class Strumenti {
                 StringBuilder male = new StringBuilder();
                 for (final String pkg : l) {
                     if (ferma[0]) break;
-                    final String testa = (++n) + " di " + l.size() + ": " + MainActivity.nomeBello(pkg);
+                    final String testa = L.t("{0} di {1}", ++n, l.size()) + ": " + MainActivity.nomeBello(pkg);
                     try {
                         ArrayList<String> p = MainActivity.pacchetti(adb.shell("pm path " + pkg));
-                        if (p.isEmpty()) throw new Exception("APK non trovato");
+                        if (p.isEmpty()) throw new Exception(L.t("APK non trovato"));
                         for (final String sorg : p) {
                             // app in più pezzi: nome__pezzo.apk, così "Installa APK" li rimette insieme
                             String nome = p.size() == 1 ? pkg + ".apk" : pkg + "__" + sorg.substring(sorg.lastIndexOf('/') + 1);
@@ -228,7 +282,7 @@ public class Strumenti {
                             Salva.salva(a, nome, "application/vnd.android.package-archive", "Download", cartella, new Salva.Scrittore() {
                                 @Override public void scrivi(OutputStream o) throws Exception {
                                     adb.ricevi(sorg, o, new Adb.Avanzamento() {
-                                        @Override public void fatto(long b) { ora[0] = b; Strumenti.scrivi(pd, testa + "\nIn tutto: " + Stile.misura(tot[0] + b)); }
+                                        @Override public void fatto(long b) { ora[0] = b; Strumenti.scrivi(pd, testa + "\n" + L.t("In tutto: {0}", Stile.misura(tot[0] + b))); }
                                     });
                                 }
                             });
@@ -238,17 +292,17 @@ public class Strumenti {
                     } catch (Exception e) {
                         if (!adb.vivo) throw e;
                         String m = "" + e.getMessage();
-                        if (m.contains("ENOSPC") || m.contains("No space")) throw new Exception("Spazio finito sul telefono. App salvate: " + fatte);
+                        if (m.contains("ENOSPC") || m.contains("No space")) throw new Exception(L.t("Spazio finito sul telefono.") + " " + L.t("App salvate: {0}", fatte));
                         male.append("\n").append(MainActivity.nomeBello(pkg));
                     }
                 }
-                return "App salvate: " + fatte + " (" + Stile.misura(tot[0]) + ")\n\nSono in Download › Ctools › " + cartella
-                        + "\n\nPer rimetterle: Installa APK e scegli i file. I dati delle app (accessi, impostazioni) non sono compresi."
-                        + (male.length() > 0 ? "\n\nNon salvate:" + male : "");
+                return L.t("App salvate: {0}", fatte) + " (" + Stile.misura(tot[0]) + ")\n\nDownload › Ctools › " + cartella
+                        + "\n\n" + L.t("Per rimetterle: Installa APK e scegli i file. I dati delle app (accessi, impostazioni) non sono compresi.")
+                        + (male.length() > 0 ? "\n\n" + L.t("Non salvate:") + male : "");
             }
         }, new Cube.Risultato<String>() {
-            @Override public void ok(String r) { chiudi(pd); if (!a.isFinishing()) Stile.dialogo(a, "\uea67 Copia di riserva").setMessage(r).setPositiveButton("Ok", null).show(); }
-            @Override public void errore(String e) { chiudi(pd); Stile.avviso(a, "Errore: " + e); }
+            @Override public void ok(String r) { chiudi(pd); if (!a.isFinishing()) Stile.dialogo(a, "\uea67 " + L.t("Copia di riserva")).setMessage(r).setPositiveButton("Ok", null).show(); }
+            @Override public void errore(String e) { chiudi(pd); Stile.avviso(a, L.t("Errore: {0}", e)); }
         });
     }
 
@@ -285,19 +339,19 @@ public class Strumenti {
                 final int s = secondi(r);
                 final int[] minuti = {15, 30, 60, 90, 120};
                 String[] v = new String[s >= 0 ? 6 : 5];
-                for (int i = 0; i < 5; i++) v[i] = "\uf548 Tra " + minuti[i] + " minuti";
-                if (s >= 0) v[5] = "\uea6a Togli il timer";
-                Stile.dialogo(a, s >= 0 ? "Standby alle " + oraTra(s) : "Timer sonno").setItems(v, new DialogInterface.OnClickListener() {
+                for (int i = 0; i < 5; i++) v[i] = "\uf548 " + L.t("Tra {0} minuti", minuti[i]);
+                if (s >= 0) v[5] = "\uea6a " + L.t("Togli il timer");
+                Stile.dialogo(a, s >= 0 ? L.t("Standby alle {0}", oraTra(s)) : L.t("Timer sonno")).setItems(v, new DialogInterface.OnClickListener() {
                     @Override public void onClick(DialogInterface d, int w) {
-                        if (w == 5) { chiedi(a, SONNO_FERMA, new Risposta() { @Override public void ecco(String x) { Stile.avviso(a, "Timer tolto"); } }); return; }
+                        if (w == 5) { chiedi(a, SONNO_FERMA, new Risposta() { @Override public void ecco(String x) { Stile.avviso(a, L.t("Timer tolto")); } }); return; }
                         chiedi(a, sonnoAvvia(minuti[w] * 60), new Risposta() {
                             @Override public void ecco(String x) {
                                 int m = secondi(x);
-                                Stile.avviso(a, m >= 0 ? "Fatto: la Cube va in standby alle " + oraTra(m) : "La Cube non ha accettato il timer: " + x.trim());
+                                Stile.avviso(a, m >= 0 ? L.t("Fatto: la Cube va in standby alle {0}", oraTra(m)) : L.t("La Cube non ha accettato il timer: {0}", x.trim()));
                             }
                         });
                     }
-                }).setNegativeButton("Chiudi", null).show();
+                }).setNegativeButton(L.t("Chiudi"), null).show();
             }
         });
     }
@@ -307,10 +361,10 @@ public class Strumenti {
     static final long MAI = 2147483647L;
 
     static String durata(long ms) {
-        if (ms >= MAI) return "mai";
+        if (ms >= MAI) return L.t("mai");
         long m = ms / 60000;
-        if (m < 60) return m + " minuti";
-        return m % 60 == 0 ? (m == 60 ? "1 ora" : m / 60 + " ore") : m / 60 + " h " + m % 60 + " min";
+        if (m < 60) return L.t("{0} minuti", m);
+        return m % 60 == 0 ? (m == 60 ? L.t("1 ora") : L.t("{0} ore", m / 60)) : m / 60 + " h " + m % 60 + " min";
     }
 
     static void standby(final MainActivity a) {
@@ -318,20 +372,20 @@ public class Strumenti {
         chiedi(a, "settings get system screen_off_timeout", new Risposta() {
             @Override public void ecco(String r) {
                 String ora = "";
-                try { ora = "\nAdesso: " + durata(Long.parseLong(r.trim())); } catch (Exception ignored) { }
+                try { ora = "\n" + L.t("Adesso: {0}", durata(Long.parseLong(r.trim()))); } catch (Exception ignored) { }
                 final long[] ms = {15 * 60000L, 30 * 60000L, 3600000L, 2 * 3600000L, 3 * 3600000L, 4 * 3600000L, MAI};
                 String[] v = new String[ms.length];
-                for (int i = 0; i < v.length; i++) v[i] = ms[i] == MAI ? "Mai" : "Dopo " + durata(ms[i]);
-                Stile.dialogo(a, "Standby automatico" + ora).setItems(v, new DialogInterface.OnClickListener() {
+                for (int i = 0; i < v.length; i++) v[i] = ms[i] == MAI ? L.t("Mai") : L.t("Dopo {0}", durata(ms[i]));
+                Stile.dialogo(a, L.t("Standby automatico") + ora).setItems(v, new DialogInterface.OnClickListener() {
                     @Override public void onClick(DialogInterface d, final int w) {
                         chiedi(a, "settings put system screen_off_timeout " + ms[w] + "; settings put secure sleep_timeout " + (ms[w] == MAI ? -1 : ms[w])
                                 + "; settings get system screen_off_timeout", new Risposta() {
                             @Override public void ecco(String x) {
-                                Stile.avviso(a, x.trim().equals("" + ms[w]) ? "Standby: " + durata(ms[w]) : "Non riuscito: " + x.trim());
+                                Stile.avviso(a, x.trim().equals("" + ms[w]) ? L.t("Standby: {0}", durata(ms[w])) : L.t("Non riuscito: {0}", x.trim()));
                             }
                         });
                     }
-                }).setNegativeButton("Chiudi", null).show();
+                }).setNegativeButton(L.t("Chiudi"), null).show();
             }
         });
     }
@@ -344,18 +398,18 @@ public class Strumenti {
             @Override public void ecco(String r) {
                 float ora = 1f;
                 try { ora = Float.parseFloat(r.trim()); } catch (Exception ignored) { }
-                final String[] val = {"1.0", "1.15", "1.3", "1.5"}, nomi = {"Normali", "Un po' più grandi", "Grandi", "Molto grandi"};
+                final String[] val = {"1.0", "1.15", "1.3", "1.5"}, nomi = {L.t("Normali"), L.t("Un po' più grandi"), L.t("Grandi"), L.t("Molto grandi")};
                 String[] v = new String[4];
                 for (int i = 0; i < 4; i++) v[i] = nomi[i] + (Math.abs(Float.parseFloat(val[i]) - ora) < 0.01f ? "  \uea67" : "");
-                Stile.dialogo(a, "Scritte sulla TV").setItems(v, new DialogInterface.OnClickListener() {
+                Stile.dialogo(a, L.t("Scritte sulla TV")).setItems(v, new DialogInterface.OnClickListener() {
                     @Override public void onClick(DialogInterface d, final int w) {
                         chiedi(a, "settings put system font_scale " + val[w], new Risposta() {
                             @Override public void ecco(String x) {
-                                Stile.avviso(a, x.trim().length() == 0 ? "Fatto. Alcune app potrebbero non cambiare" : "Non riuscito: " + x.trim());
+                                Stile.avviso(a, x.trim().length() == 0 ? L.t("Fatto. Alcune app potrebbero non cambiare") : L.t("Non riuscito: {0}", x.trim()));
                             }
                         });
                     }
-                }).setNegativeButton("Chiudi", null).show();
+                }).setNegativeButton(L.t("Chiudi"), null).show();
             }
         });
     }
@@ -371,7 +425,7 @@ public class Strumenti {
 
     static void apriLink(final MainActivity a) {
         if (!a.serveCube()) return;
-        final EditText e = Stile.campo(a, "es. www.raiplay.it");
+        final EditText e = Stile.campo(a, L.t("es. www.raiplay.it"));
         e.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_URI);
         try {
             ClipboardManager cm = (ClipboardManager) a.getSystemService(android.content.Context.CLIPBOARD_SERVICE);
@@ -380,17 +434,17 @@ public class Strumenti {
                 if (t != null && link(t.toString()) != null) e.setText(t.toString().trim());
             }
         } catch (Exception ignored) { }
-        Stile.dialogo(a, "Apri un link sulla TV").setView(incornicia(a, e)).setPositiveButton("Apri", new DialogInterface.OnClickListener() {
+        Stile.dialogo(a, L.t("Apri un link sulla TV")).setView(incornicia(a, e)).setPositiveButton(L.t("Apri"), new DialogInterface.OnClickListener() {
             @Override public void onClick(DialogInterface d, int w) {
                 String l = link(e.getText().toString());
-                if (l == null) { Stile.avviso(a, "Questo non sembra un indirizzo"); return; }
+                if (l == null) { Stile.avviso(a, L.t("Questo non sembra un indirizzo")); return; }
                 chiedi(a, "am start -a android.intent.action.VIEW -d " + Cube.q(l) + " 2>&1", new Risposta() {
                     @Override public void ecco(String r) {
-                        Stile.avviso(a, r.contains("Error") || r.contains("Exception") ? "Sulla Cube non c'è un'app (o un browser) che apre questo link" : "Aperto: guarda la TV");
+                        Stile.avviso(a, r.contains("Error") || r.contains("Exception") ? L.t("Sulla Cube non c'è un'app (o un browser) che apre questo link") : L.t("Aperto: guarda la TV"));
                     }
                 });
             }
-        }).setNegativeButton("Annulla", null).show();
+        }).setNegativeButton(L.t("Annulla"), null).show();
     }
 
     // ================= PROVA WI-FI =================
@@ -411,7 +465,7 @@ public class Strumenti {
 
     static void provaWifi(final MainActivity a) {
         if (!a.serveCube()) return;
-        final ProgressDialog pd = ProgressDialog.show(a, "Prova del Wi-Fi", "Misuro… (circa 20 secondi)", true);
+        final ProgressDialog pd = ProgressDialog.show(a, L.t("Prova del Wi-Fi"), L.t("Misuro… (circa 20 secondi)"), true);
         Cube.fai(new Cube.Lavoro<double[]>() {
             @Override public double[] fai(Adb adb) throws Exception {
                 String t = "/data/local/tmp/ctools_prova.bin";
@@ -437,13 +491,15 @@ public class Strumenti {
             @Override public void ok(double[] r) {
                 chiudi(pd);
                 if (a.isFinishing()) return;
-                String g = r[0] >= 40 ? "Ottimo: va bene anche per video pesanti." : r[0] >= 15 ? "Buono: i film in HD vanno bene."
-                        : r[0] >= 6 ? "Così così: i video pesanti possono fermarsi." : "Lento: avvicina il telefono e la Cube, o togli ostacoli.";
-                Stile.dialogo(a, "\ueb52 Prova del Wi-Fi").setMessage(String.format(java.util.Locale.ITALY,
-                        "Dal telefono alla Cube: %.0f Mbit/s\nDalla Cube al telefono: %.0f Mbit/s\nTempo di risposta: %.0f ms\n\n%s\n\nMisura solo il collegamento tra telefono e Cube, non la velocità di internet.", r[0], r[1], r[2], g))
+                String g = r[0] >= 40 ? L.t("Ottimo: va bene anche per video pesanti.") : r[0] >= 15 ? L.t("Buono: i film in HD vanno bene.")
+                        : r[0] >= 6 ? L.t("Così così: i video pesanti possono fermarsi.") : L.t("Lento: avvicina il telefono e la Cube, o togli ostacoli.");
+                Stile.dialogo(a, "\ueb52 " + L.t("Prova del Wi-Fi")).setMessage(L.t("Dal telefono alla Cube: {0} Mbit/s", Math.round(r[0])) + "\n"
+                        + L.t("Dalla Cube al telefono: {0} Mbit/s", Math.round(r[1])) + "\n"
+                        + L.t("Tempo di risposta: {0} ms", Math.round(r[2])) + "\n\n" + g + "\n\n"
+                        + L.t("Misura solo il collegamento tra telefono e Cube, non la velocità di internet."))
                         .setPositiveButton("Ok", null).show();
             }
-            @Override public void errore(String e) { chiudi(pd); Stile.avviso(a, "Errore: " + e); }
+            @Override public void errore(String e) { chiudi(pd); Stile.avviso(a, L.t("Errore: {0}", e)); }
         });
     }
 
@@ -456,7 +512,7 @@ public class Strumenti {
             @Override public String fai(Adb adb) throws Exception { return adb.shell(cmd); }
         }, new Cube.Risultato<String>() {
             @Override public void ok(String x) { if (!a.isFinishing() && !a.isDestroyed()) r.ecco(x); }
-            @Override public void errore(String e) { Stile.avviso(a, "Errore: " + e); }
+            @Override public void errore(String e) { Stile.avviso(a, L.t("Errore: {0}", e)); }
         });
     }
 

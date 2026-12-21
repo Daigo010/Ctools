@@ -18,7 +18,7 @@ public class Dispositivi {
         String nome = "", ip = "", serie = "";
         boolean nomeMio; // nome scelto a mano: non si cambia da solo
         String chiave() { return serie.length() > 0 ? serie : ip; }
-        String titolo() { return nome.length() > 0 ? nome : "Dispositivo " + ip; }
+        String titolo() { return nome.length() > 0 ? nome : L.t("Dispositivo {0}", ip); }
     }
 
     static synchronized ArrayList<D> elenco(Context c) {

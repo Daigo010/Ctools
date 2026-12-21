@@ -16,6 +16,7 @@ public class App extends Application {
     public void onCreate() {
         super.onCreate();
         Cube.app = this;
+        L.usa(this);
         Stile.usaTema(Cube.pref(this).getInt("tema", 0));
         registerActivityLifecycleCallbacks(new ActivityLifecycleCallbacks() {
             @Override public void onActivityCreated(Activity a, Bundle b) {

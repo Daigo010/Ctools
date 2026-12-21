@@ -39,8 +39,8 @@ public class SpecchioActivity extends Activity {
         LinearLayout l = new LinearLayout(this);
         l.setOrientation(LinearLayout.VERTICAL);
         l.setBackgroundColor(Stile.SFONDO);
-        l.addView(Stile.testata(this, mouse ? "\ueaf9 Mouse" : "\ued18 Specchio schermo"));
-        stato = Stile.testo(this, "\uef93 Aspetto la prima immagine…", 16, Stile.TESTO2, false);
+        l.addView(Stile.testata(this, mouse ? "\ueaf9 " + L.t("Mouse") : "\ued18 " + L.t("Specchio schermo")));
+        stato = Stile.testo(this, "\uef93 " + L.t("Aspetto la prima immagine…"), 16, Stile.TESTO2, false);
         stato.setPadding(Stile.dp(this, 14), 0, Stile.dp(this, 14), Stile.dp(this, 6));
         l.addView(stato);
         immagine = new ImageView(this);
@@ -50,11 +50,11 @@ public class SpecchioActivity extends Activity {
             @Override public boolean onTouch(View v, MotionEvent e) { return tocco(e); }
         });
         l.addView(immagine, Stile.lp(-1, 0, 1));
-        TextView aiuto = Stile.testo(this, "Tocca l'immagine = clic sulla TV · trascina = scorri · tieni premuto = pressione lunga", 15, Stile.TESTO2, false);
+        TextView aiuto = Stile.testo(this, L.t("Tocca l'immagine = clic sulla TV · trascina = scorri · tieni premuto = pressione lunga"), 15, Stile.TESTO2, false);
         aiuto.setPadding(Stile.dp(this, 14), Stile.dp(this, 6), Stile.dp(this, 14), 0);
         l.addView(aiuto);
         l.addView(Stile.riga(this,
-                tasto("\ueb77 Indietro", 4), tasto("\ueac1 Home", 3), tasto("\ued46", 85), tasto("\uec42", 82)));
+                tasto("\ueb77 " + L.t("Indietro"), 4), tasto("\ueac1 " + L.t("Home"), 3), tasto("\ued46", 85), tasto("\uec42", 82)));
         setContentView(l);
     }
 
@@ -91,7 +91,7 @@ public class SpecchioActivity extends Activity {
         while (attivo) {
             Adb a = Cube.adb;
             if (a == null || !a.vivo) {
-                scrivi(Cube.voluto ? "\uef93 Mi collego…" : "Cube non collegata");
+                scrivi(Cube.voluto ? "\uef93 " + L.t("Mi collego…") : L.t("Cube non collegata"));
                 try { Thread.sleep(1000); } catch (InterruptedException ignored) { }
                 continue;
             }
@@ -100,19 +100,19 @@ public class SpecchioActivity extends Activity {
                 BitmapFactory.Options o = new BitmapFactory.Options();
                 o.inSampleSize = 2;
                 final Bitmap bmp = BitmapFactory.decodeByteArray(png, 0, png.length, o);
-                if (bmp == null) { scrivi("La Cube non dà l'immagine"); Thread.sleep(1000); continue; }
+                if (bmp == null) { scrivi(L.t("La Cube non dà l'immagine")); Thread.sleep(1000); continue; }
                 fotogrammi++;
                 long dt = System.currentTimeMillis() - inizioConta;
-                final String f = dt > 0 ? String.format(java.util.Locale.ITALY, "%.1f", fotogrammi * 1000.0 / dt) : "";
+                final String f = dt > 0 ? String.format(L.locale(), "%.1f", fotogrammi * 1000.0 / dt) : "";
                 Cube.ui.post(new Runnable() {
                     @Override public void run() {
                         if (!attivo) return;
                         immagine.setImageBitmap(bmp);
-                        stato.setText("\uefb1 In diretta · " + f + " immagini al secondo · i video protetti appaiono neri");
+                        stato.setText("\uefb1 " + L.t("In diretta · {0} immagini al secondo · i video protetti appaiono neri", f));
                     }
                 });
             } catch (Exception e) {
-                scrivi("Errore: " + e.getMessage());
+                scrivi(L.t("Errore: {0}", e.getMessage()));
                 try { Thread.sleep(1000); } catch (InterruptedException ignored) { }
             }
         }

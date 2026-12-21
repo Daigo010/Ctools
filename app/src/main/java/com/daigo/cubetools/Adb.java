@@ -146,7 +146,7 @@ public class Adb {
         Msg m = new Msg();
         m.cmd = bb.getInt(); m.a0 = bb.getInt(); m.a1 = bb.getInt();
         int len = bb.getInt();
-        if (len < 0 || len > 1024 * 1024) throw new IOException("messaggio strano");
+        if (len < 0 || len > 1024 * 1024) throw new IOException(L.t("messaggio strano"));
         m.dati = new byte[len];
         if (len > 0) in.readFully(m.dati);
         ultimo = System.currentTimeMillis();
@@ -191,7 +191,7 @@ public class Adb {
                     firmato = true;
                     invia(A_AUTH, AUTH_SIGNATURE, 0, firma(kp.getPrivate(), m.dati));
                 } else {
-                    if (attesaPermesso == null) throw new IOException("non autorizzato");
+                    if (attesaPermesso == null) throw new IOException(L.t("non autorizzato"));
                     attesaPermesso.run();
                     invia(A_AUTH, AUTH_RSAPUBLICKEY, 0, chiavePubblicaAdb((RSAPublicKey) kp.getPublic()));
                 }
@@ -240,7 +240,7 @@ public class Adb {
     }
 
     Flusso apri(String servizio) throws IOException {
-        if (!vivo) throw new IOException("non collegato");
+        if (!vivo) throw new IOException(L.t("non collegato"));
         Flusso f;
         synchronized (flussi) {
             f = new Flusso(prossimoId++);
@@ -251,7 +251,7 @@ public class Adb {
         try { ok = f.ok.poll(15, TimeUnit.SECONDS); } catch (InterruptedException e) { ok = null; }
         if (ok == null || !ok) {
             synchronized (flussi) { flussi.remove(f.idLocale); }
-            throw new IOException("la Cube ha rifiutato: " + servizio);
+            throw new IOException(L.t("la Cube ha rifiutato: {0}", servizio));
         }
         return f;
     }
@@ -279,7 +279,7 @@ public class Adb {
         void scrivi(byte[] d) throws IOException {
             int pos = 0;
             while (pos < d.length) {
-                if (chiuso) throw new IOException("canale chiuso");
+                if (chiuso) throw new IOException(L.t("canale chiuso"));
                 int n = Math.min(maxDati, d.length - pos);
                 byte[] p = new byte[n];
                 System.arraycopy(d, pos, p, 0, n);
@@ -287,7 +287,7 @@ public class Adb {
                 invia(A_WRTE, idLocale, idRemoto, p);
                 Boolean r;
                 try { r = ok.poll(30, TimeUnit.SECONDS); } catch (InterruptedException e) { r = null; }
-                if (r == null || !r) throw new IOException("la Cube non risponde");
+                if (r == null || !r) throw new IOException(L.t("la Cube non risponde"));
                 pos += n;
             }
         }
@@ -304,7 +304,7 @@ public class Adb {
             try {
                 d = msAttesa <= 0 ? arrivo.take() : arrivo.poll(msAttesa, TimeUnit.MILLISECONDS);
             } catch (InterruptedException e) { throw new IOException("interrotto"); }
-            if (d == null) throw new IOException("tempo scaduto");
+            if (d == null) throw new IOException(L.t("tempo scaduto"));
             if (d == FINE) { arrivo.offer(FINE); return null; }
             return d;
         }
@@ -316,7 +316,7 @@ public class Adb {
             while (pos < n) {
                 if (resto == null) {
                     byte[] d = pezzo(60000);
-                    if (d == null) throw new IOException("canale chiuso");
+                    if (d == null) throw new IOException(L.t("canale chiuso"));
                     resto = d; restoPos = 0;
                 }
                 int k = Math.min(n - pos, resto.length - restoPos);
@@ -402,7 +402,7 @@ public class Adb {
             String id = new String(r, 0, 4);
             if (!"OKAY".equals(id)) {
                 int l = leInt(r, 4);
-                throw new IOException("errore: " + new String(f.esatti(l)));
+                throw new IOException(L.t("Errore: {0}", new String(f.esatti(l))));
             }
             f.scrivi(unisci("QUIT".getBytes(), le(0)));
         } finally { f.chiudi(); }
@@ -426,7 +426,7 @@ public class Adb {
                 } else if ("DONE".equals(id)) {
                     break;
                 } else {
-                    throw new IOException("errore: " + new String(f.esatti(l)));
+                    throw new IOException(L.t("Errore: {0}", new String(f.esatti(l))));
                 }
             }
             f.scrivi(unisci("QUIT".getBytes(), le(0)));
@@ -450,7 +450,7 @@ public class Adb {
                 byte[] h = f.esatti(20);
                 String id = new String(h, 0, 4);
                 if ("DONE".equals(id)) break;
-                if (!"DENT".equals(id)) throw new IOException("risposta strana");
+                if (!"DENT".equals(id)) throw new IOException(L.t("risposta strana"));
                 Voce x = new Voce();
                 x.modo = leInt(h, 4);
                 x.dim = leInt(h, 8) & 0xffffffffL;
