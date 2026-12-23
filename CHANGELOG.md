@@ -1,5 +1,15 @@
 # Novità
 
+## 2.2
+
+- Nuovo: "Copia un'app dal telefono" installa sulla TV un'app che hai già sul telefono (avviso se vuole i Servizi Google Play).
+- "Installa un file APK" funziona anche da un'altra app, con Condividi o Apri con.
+- Pulizia approfondita: svuota la cache e cancella i file inutili.
+- Pulizia guidata: disattiva con un tocco le app Amazon che di solito non servono.
+- Rimetti app tolte: rimette le app di sistema disattivate o tolte.
+- Posizione dello schermo: sposta l'immagine della TV con quattro frecce, la fa più piccola o più grande e la rimette normale.
+- Guida al primo avvio: come attivare il Debug ADB.
+
 ## 1.5 beta
 
 - Ingranaggio in alto a destra: Opzioni con Lingua e Grafica (i colori prima erano in Strumenti).

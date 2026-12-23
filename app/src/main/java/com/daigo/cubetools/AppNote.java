@@ -29,7 +29,6 @@ public class AppNote {
             {"com.amazon.tv.settings", "Impostazioni della Cube", "Lasciala accesa!"},
             {"com.amazon.whisperlink", "Collega la Cube al telefono e agli altri dispositivi", "Meglio accesa"},
             {"alexa", "Funzioni di Alexa", "Meglio accesa, se usi la voce"},
-            {"com.daigo.", "App fatta da noi", "Accesa"},
     };
 
     /** null = non la conosco */

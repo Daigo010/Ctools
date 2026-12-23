@@ -281,6 +281,19 @@ public class Stile {
         return r;
     }
 
+    /** un tocco = una volta; tenuto premuto si ripete finché non si lascia */
+    static void ripeti(final Button b, final Runnable r) {
+        final Runnable giro = new Runnable() {
+            @Override public void run() {
+                if (!b.isPressed() || !b.isAttachedToWindow()) return;
+                r.run();
+                b.postDelayed(this, 120);
+            }
+        };
+        b.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { r.run(); } });
+        b.setOnLongClickListener(new View.OnLongClickListener() { @Override public boolean onLongClick(View v) { b.removeCallbacks(giro); b.post(giro); return true; } });
+    }
+
     static void avviso(Context c, String s) {
         Toast.makeText(c, senzaIcone(s), Toast.LENGTH_LONG).show();
     }

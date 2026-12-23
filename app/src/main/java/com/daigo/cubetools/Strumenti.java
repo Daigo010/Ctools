@@ -78,6 +78,250 @@ public class Strumenti {
         fin[0] = Stile.dialogo(a, L.t("Scegli la lingua")).setView(s).setNegativeButton(L.t("Chiudi"), null).show();
     }
 
+    // ================= INSTALLA UN'APP DEL TELEFONO =================
+
+    static class AppTel { String nome, pkg; java.util.ArrayList<String> file; }
+
+    static void installaDalTelefono(final MainActivity a) {
+        if (!a.serveCube()) return;
+        final ProgressDialog pd = ProgressDialog.show(a, L.t("Copia un'app dal telefono"), L.t("Leggo le app del telefono\u2026"), true);
+        new Thread(new Runnable() {
+            @Override public void run() {
+                final ArrayList<AppTel> l = new ArrayList<AppTel>();
+                try {
+                    android.content.pm.PackageManager pm = a.getPackageManager();
+                    for (android.content.pm.ApplicationInfo ai : pm.getInstalledApplications(0)) {
+                        if ((ai.flags & android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0) continue;
+                        if (ai.packageName.equals(a.getPackageName()) || ai.publicSourceDir == null) continue;
+                        AppTel t = new AppTel();
+                        t.pkg = ai.packageName;
+                        t.nome = pm.getApplicationLabel(ai).toString();
+                        t.file = new java.util.ArrayList<String>();
+                        t.file.add(ai.publicSourceDir);
+                        if (ai.splitPublicSourceDirs != null) for (String s : ai.splitPublicSourceDirs) t.file.add(s);
+                        l.add(t);
+                    }
+                    java.util.Collections.sort(l, new java.util.Comparator<AppTel>() {
+                        @Override public int compare(AppTel x, AppTel y) { return x.nome.compareToIgnoreCase(y.nome); }
+                    });
+                } catch (Exception ignored) { }
+                Cube.ui.post(new Runnable() {
+                    @Override public void run() {
+                        chiudi(pd);
+                        if (a.isFinishing()) return;
+                        if (l.isEmpty()) { Stile.avviso(a, L.t("Nessuna app da installare")); return; }
+                        CharSequence[] voci = new CharSequence[l.size()];
+                        for (int i = 0; i < l.size(); i++) voci[i] = l.get(i).nome;
+                        Stile.dialogo(a, L.t("Scegli l'app da installare sulla Cube")).setItems(voci, new DialogInterface.OnClickListener() {
+                            @Override public void onClick(DialogInterface d, int w) { installaUna(a, l.get(w)); }
+                        }).setNegativeButton(L.t("Chiudi"), null).show();
+                    }
+                });
+            }
+        }).start();
+    }
+
+    static void installaUna(final MainActivity a, final AppTel app) {
+        final ProgressDialog pd = new ProgressDialog(a);
+        pd.setTitle(L.t("Installo sulla Cube"));
+        pd.setMessage("\u2026");
+        pd.setCancelable(false);
+        pd.show();
+        Cube.fai(new Cube.Lavoro<String>() {
+            @Override public String fai(Adb adb) throws Exception {
+                ArrayList<String> temp = new ArrayList<String>();
+                try {
+                    for (int i = 0; i < app.file.size(); i++) {
+                        java.io.File f = new java.io.File(app.file.get(i));
+                        final long tot = f.length();
+                        String t = "/data/local/tmp/ctools_tel_" + i + ".apk";
+                        temp.add(t);
+                        java.io.InputStream in = new java.io.FileInputStream(f);
+                        try {
+                            adb.invia(in, t, new Adb.Avanzamento() {
+                                @Override public void fatto(long b) { scrivi(pd, app.nome + "\n" + L.t("Copio\u2026") + " " + (tot > 0 ? (b * 100 / tot) + "%" : Stile.misura(b))); }
+                            });
+                        } finally { in.close(); }
+                    }
+                    scrivi(pd, app.nome + "\n" + L.t("Installo\u2026 (pu\u00f2 volerci un minuto)"));
+                    if (temp.size() == 1) return adb.shell("pm install -r -g " + temp.get(0) + " 2>&1").trim();
+                    String s = adb.shell("pm install-create -r -g 2>&1");
+                    int i0 = s.indexOf('['), j0 = s.indexOf(']');
+                    if (i0 < 0 || j0 < i0) return s;
+                    String id = s.substring(i0 + 1, j0);
+                    for (int k = 0; k < temp.size(); k++) {
+                        String rr = adb.shell("pm install-write -S $(stat -c %s " + temp.get(k) + ") " + id + " pezzo" + k + " " + temp.get(k) + " 2>&1");
+                        if (!rr.contains("Success")) { adb.shell("pm install-abandon " + id); return rr; }
+                    }
+                    return adb.shell("pm install-commit " + id + " 2>&1").trim();
+                } finally { if (adb.vivo) for (String t : temp) adb.shell("rm -f " + t); }
+            }
+        }, new Cube.Risultato<String>() {
+            @Override public void ok(String r) {
+                chiudi(pd);
+                if (a.isFinishing()) return;
+                boolean ok = r.contains("Success");
+                Stile.dialogo(a, ok ? "\uea67 " + L.t("Installata") : "\uea6a " + L.t("Non installata"))
+                        .setMessage(ok ? L.t("{0} \u00e8 ora sulla Cube. Se l'app vuole i Servizi Google Play, sulla Cube potrebbe non partire.", app.nome) : spiega(r))
+                        .setPositiveButton("Ok", null).show();
+            }
+            @Override public void errore(String e) { chiudi(pd); Stile.avviso(a, L.t("Errore: {0}", e)); }
+        });
+    }
+
+    // ================= PULIZIA APPROFONDITA =================
+
+    static long disp(String df) {
+        try { return Long.parseLong(df.trim().split("\\s+")[3]); } catch (Exception e) { return -1; }
+    }
+
+    static void puliziaApprofondita(final MainActivity a) {
+        if (!a.serveCube()) return;
+        Stile.dialogo(a, "\ueb8b " + L.t("Pulizia approfondita"))
+                .setMessage(L.t("Svuoto la cache di tutte le app e cancello i file inutili (temporanei, miniature). I tuoi dati e i tuoi accessi restano. Non si pu\u00f2 tornare indietro."))
+                .setPositiveButton(L.t("Pulisci"), new DialogInterface.OnClickListener() {
+                    @Override public void onClick(DialogInterface d, int w) { avviaPulizia(a); }
+                }).setNegativeButton(L.t("Annulla"), null).show();
+    }
+
+    static void avviaPulizia(final MainActivity a) {
+        final ProgressDialog pd = ProgressDialog.show(a, L.t("Pulizia approfondita"), L.t("Pulisco\u2026"), true);
+        Cube.fai(new Cube.Lavoro<String>() {
+            @Override public String fai(Adb adb) throws Exception {
+                long prima = disp(adb.shell("df /data | tail -1"));
+                adb.shell("pm trim-caches 9999G");
+                adb.shell("rm -rf /data/local/tmp/ctools_* /data/local/tmp/*.apk 2>/dev/null");
+                adb.shell("find /sdcard -type d -name .thumbnails -exec rm -rf {} + 2>/dev/null");
+                adb.shell("rm -f /sdcard/*.log /sdcard/*.tmp /sdcard/Download/*.tmp 2>/dev/null");
+                long dopo = disp(adb.shell("df /data | tail -1"));
+                return prima > 0 && dopo > prima ? L.t("Pulizia fatta! Liberati {0}", Stile.misura((dopo - prima) * 1024)) : L.t("Pulizia fatta!");
+            }
+        }, new Cube.Risultato<String>() {
+            @Override public void ok(String r) { chiudi(pd); if (!a.isFinishing()) Stile.dialogo(a, "\ueb8b " + L.t("Pulizia approfondita")).setMessage(r).setPositiveButton("Ok", null).show(); }
+            @Override public void errore(String e) { chiudi(pd); Stile.avviso(a, L.t("Errore: {0}", e)); }
+        });
+    }
+
+    // ================= PULIZIA GUIDATA DELLA FIRE TV =================
+
+    static boolean spegnibile(String[] n) {
+        String c = n[2];
+        return c.startsWith("Puoi lasciarla spenta") || c.startsWith("Meglio spenta") || c.startsWith("Spenta");
+    }
+
+    static void puliziaGuidata(final MainActivity a) {
+        if (!a.serveCube()) return;
+        final ProgressDialog pd = ProgressDialog.show(a, L.t("Pulizia guidata"), L.t("Leggo le app della Cube\u2026"), true);
+        Cube.fai(new Cube.Lavoro<ArrayList<String>>() {
+            @Override public ArrayList<String> fai(Adb adb) throws Exception {
+                ArrayList<String> sis = MainActivity.pacchetti(adb.shell("pm list packages -s"));
+                ArrayList<String> dis = MainActivity.pacchetti(adb.shell("pm list packages -d"));
+                ArrayList<String> o = new ArrayList<String>();
+                for (String p : sis) {
+                    if (dis.contains(p)) continue;
+                    String[] n = AppNote.di(p);
+                    if (n != null && spegnibile(n)) o.add(p);
+                }
+                return o;
+            }
+        }, new Cube.Risultato<ArrayList<String>>() {
+            @Override public void ok(final ArrayList<String> l) {
+                chiudi(pd);
+                if (a.isFinishing()) return;
+                if (l.isEmpty()) { Stile.avviso(a, L.t("Niente da disattivare: \u00e8 gi\u00e0 a posto")); return; }
+                final boolean[] si = new boolean[l.size()];
+                CharSequence[] voci = new CharSequence[l.size()];
+                for (int i = 0; i < l.size(); i++) {
+                    String[] n = AppNote.di(l.get(i));
+                    si[i] = true;
+                    voci[i] = MainActivity.nomeBello(l.get(i)) + (n != null ? "\n" + L.t(n[1]) : "");
+                }
+                Stile.dialogo(a, L.t("Quali app della Fire TV disattivo?")).setMultiChoiceItems(voci, si, new DialogInterface.OnMultiChoiceClickListener() {
+                    @Override public void onClick(DialogInterface d, int k, boolean v) { si[k] = v; }
+                }).setPositiveButton(L.t("Disattiva le scelte"), new DialogInterface.OnClickListener() {
+                    @Override public void onClick(DialogInterface d, int w) {
+                        ArrayList<String> x = new ArrayList<String>();
+                        for (int i = 0; i < si.length; i++) if (si[i]) x.add(l.get(i));
+                        if (!x.isEmpty()) agisci(a, x, "pm disable-user --user 0 ", L.t("App disattivate: {0}", x.size()));
+                    }
+                }).setNegativeButton(L.t("Annulla"), null).show();
+            }
+            @Override public void errore(String e) { chiudi(pd); Stile.avviso(a, L.t("Errore: {0}", e)); }
+        });
+    }
+
+    static void agisci(final MainActivity a, final ArrayList<String> l, final String cmd, final String fine) {
+        final ProgressDialog pd = ProgressDialog.show(a, L.t("Pulizia guidata"), "\u2026", true);
+        Cube.fai(new Cube.Lavoro<String>() {
+            @Override public String fai(Adb adb) throws Exception {
+                for (String p : l) adb.shell(cmd + p + " 2>&1");
+                return fine;
+            }
+        }, new Cube.Risultato<String>() {
+            @Override public void ok(String r) { chiudi(pd); if (!a.isFinishing()) Stile.avviso(a, "\uea67 " + r); }
+            @Override public void errore(String e) { chiudi(pd); Stile.avviso(a, L.t("Errore: {0}", e)); }
+        });
+    }
+
+    // ================= RIMETTI APP TOLTE =================
+
+    static void rimettiApp(final MainActivity a) {
+        if (!a.serveCube()) return;
+        final ProgressDialog pd = ProgressDialog.show(a, L.t("Rimetti app tolte"), L.t("Leggo le app della Cube\u2026"), true);
+        Cube.fai(new Cube.Lavoro<ArrayList<String[]>>() {
+            @Override public ArrayList<String[]> fai(Adb adb) throws Exception {
+                ArrayList<String> dis = MainActivity.pacchetti(adb.shell("pm list packages -d"));
+                ArrayList<String> inst = MainActivity.pacchetti(adb.shell("pm list packages"));
+                ArrayList<String> tutte = MainActivity.pacchetti(adb.shell("pm list packages -u"));
+                ArrayList<String[]> o = new ArrayList<String[]>();
+                for (String p : dis) o.add(new String[]{p, "enable"});
+                for (String p : tutte) if (!inst.contains(p)) o.add(new String[]{p, "install"});
+                return o;
+            }
+        }, new Cube.Risultato<ArrayList<String[]>>() {
+            @Override public void ok(final ArrayList<String[]> l) {
+                chiudi(pd);
+                if (a.isFinishing()) return;
+                if (l.isEmpty()) { Stile.avviso(a, L.t("Nessuna app da rimettere: sono tutte a posto")); return; }
+                final boolean[] si = new boolean[l.size()];
+                CharSequence[] voci = new CharSequence[l.size()];
+                for (int i = 0; i < l.size(); i++) { si[i] = true; voci[i] = MainActivity.nomeBello(l.get(i)[0]); }
+                Stile.dialogo(a, L.t("Quali app rimetto?")).setMultiChoiceItems(voci, si, new DialogInterface.OnMultiChoiceClickListener() {
+                    @Override public void onClick(DialogInterface d, int k, boolean v) { si[k] = v; }
+                }).setPositiveButton(L.t("Rimetti le scelte"), new DialogInterface.OnClickListener() {
+                    @Override public void onClick(DialogInterface d, int w) {
+                        final ArrayList<String[]> x = new ArrayList<String[]>();
+                        for (int i = 0; i < si.length; i++) if (si[i]) x.add(l.get(i));
+                        if (x.isEmpty()) return;
+                        final ProgressDialog p2 = ProgressDialog.show(a, L.t("Rimetti app tolte"), "\u2026", true);
+                        Cube.fai(new Cube.Lavoro<Integer>() {
+                            @Override public Integer fai(Adb adb) throws Exception {
+                                int n = 0;
+                                for (String[] e : x) {
+                                    String r = e[1].equals("enable") ? adb.shell("pm enable " + e[0] + " 2>&1") : adb.shell("cmd package install-existing " + e[0] + " 2>&1");
+                                    if (!r.toLowerCase().contains("error") && !r.toLowerCase().contains("failure")) n++;
+                                }
+                                return n;
+                            }
+                        }, new Cube.Risultato<Integer>() {
+                            @Override public void ok(Integer n) { chiudi(p2); if (!a.isFinishing()) Stile.avviso(a, "\uea67 " + L.t("App rimesse: {0}", n)); }
+                            @Override public void errore(String e) { chiudi(p2); Stile.avviso(a, L.t("Errore: {0}", e)); }
+                        });
+                    }
+                }).setNegativeButton(L.t("Annulla"), null).show();
+            }
+            @Override public void errore(String e) { chiudi(pd); Stile.avviso(a, L.t("Errore: {0}", e)); }
+        });
+    }
+
+    // ================= GUIDA AL PRIMO AVVIO =================
+
+    static void guidaAdb(final MainActivity a) {
+        Stile.dialogo(a, "\ueac5 " + L.t("Come attivare il Debug ADB"))
+                .setMessage(L.t("1. Sulla Fire TV apri Impostazioni.\n2. Vai su \"La mia Fire TV\".\n3. Apri \"Opzioni sviluppatore\". Se non ci sono, apri \"Informazioni\", vai su \"Versione di Fire OS\" e premi OK 7 volte: compaiono.\n4. Attiva \"Debug ADB\".\n5. Torna qui, tocca Collega e sulla TV scegli \"Consenti sempre\".\n\nI nomi possono cambiare un po' da un modello all'altro."))
+                .setPositiveButton("Ok", null).show();
+    }
+
     // ================= COLORI =================
 
     static void colori(final MainActivity a) {

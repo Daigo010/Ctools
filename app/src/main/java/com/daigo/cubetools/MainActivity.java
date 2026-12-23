@@ -179,6 +179,7 @@ public class MainActivity extends Activity {
             @Override public void run() {
                 aggiornaStato();
                 if (!Cube.collegata()) return;
+                installaAttesi();
                 if (schedaAttiva == 1 && appTerze.isEmpty()) caricaApp();
                 if (schedaAttiva == 3) aggiornaInfo();
             }
@@ -191,7 +192,53 @@ public class MainActivity extends Activity {
 
         String ultima = Cube.pref(this).getString("schermata", "");
         if (!Cube.collegata()) avvioAutomatico();
-        if (b == null) riapri(ultima);
+        if (b == null && !prendiApk(getIntent())) riapri(ultima);
+    }
+
+    // ================= APK CONDIVISO DA UN'ALTRA APP =================
+
+    /** APK arrivati con Condividi o Apri con, in attesa che la Cube sia collegata */
+    ArrayList<Uri> daInstallare;
+
+    boolean prendiApk(Intent i) {
+        String az = i == null ? null : i.getAction();
+        ArrayList<Uri> l = new ArrayList<Uri>();
+        if (Intent.ACTION_VIEW.equals(az)) l.add(i.getData());
+        else if (Intent.ACTION_SEND.equals(az)) l.add((Uri) i.getParcelableExtra(Intent.EXTRA_STREAM));
+        else if (Intent.ACTION_SEND_MULTIPLE.equals(az)) {
+            ArrayList<Uri> m = i.getParcelableArrayListExtra(Intent.EXTRA_STREAM);
+            if (m != null) l.addAll(m);
+        } else return false;
+        final ArrayList<Uri> buoni = new ArrayList<Uri>();
+        StringBuilder nomi = new StringBuilder();
+        for (Uri u : l) if (u != null && "content".equals(u.getScheme())) {
+            String n = Strumenti.nomeUri(this, u);
+            if (!n.toLowerCase(java.util.Locale.ROOT).endsWith(".apk") && !"application/vnd.android.package-archive".equals(getContentResolver().getType(u))) continue;
+            buoni.add(u);
+            nomi.append(nomi.length() > 0 ? "\n" : "").append(n);
+        }
+        if (buoni.isEmpty()) { Stile.avviso(this, L.t("Questo non è un APK")); return true; }
+        Stile.dialogo(this, "\uf07b " + L.t("Installa sulla Cube")).setMessage(nomi).setPositiveButton(L.t("Installa sulla Cube"), new DialogInterface.OnClickListener() {
+            @Override public void onClick(DialogInterface d, int w) {
+                daInstallare = buoni;
+                if (Cube.collegata()) installaAttesi();
+                else {
+                    Stile.avviso(MainActivity.this, L.t("Mi collego alla Cube…"));
+                    Cube.ui.postDelayed(new Runnable() { @Override public void run() {
+                        if (daInstallare == null || isDestroyed()) return;
+                        daInstallare = null;
+                        Stile.dialogo(MainActivity.this, L.t("Non installata")).setMessage(L.t("La Cube non risponde. È accesa e sulla stessa rete?")).setPositiveButton("OK", null).show();
+                    } }, 40000);
+                }
+            }
+        }).setNegativeButton(L.t("Annulla"), null).show();
+        return true;
+    }
+
+    void installaAttesi() {
+        ArrayList<Uri> u = daInstallare;
+        daInstallare = null;
+        if (u != null) Strumenti.installa(this, u, new Runnable() { @Override public void run() { appTerze = new ArrayList<String>(); } });
     }
 
     // ================= RIAPRE DA DOVE ERI =================
@@ -214,7 +261,7 @@ public class MainActivity extends Activity {
     }
 
     void riapri(String ultima) {
-        Class<?>[] tutte = {FileActivity.class, CanaliActivity.class, SpecchioActivity.class, GamepadActivity.class, TelecomandoActivity.class};
+        Class<?>[] tutte = {FileActivity.class, CanaliActivity.class, SpecchioActivity.class, GamepadActivity.class, TelecomandoActivity.class, SchermoActivity.class};
         if (Dispositivi.attuale(this) == null) return;
         for (Class<?> c : tutte) if (c.getSimpleName().equals(ultima)) {
             startActivity(new Intent(this, c));
@@ -562,20 +609,29 @@ public class MainActivity extends Activity {
         titolo(l, L.t("File e app"));
         l.addView(Stile.riga(this,
                 Stile.pulsante(this, "\ueaad", L.t("Gestore file"), Stile.ARANCIO, apri(FileActivity.class)),
-                Stile.pulsante(this, "\uf07b", L.t("Installa APK"), Stile.GRIGIO, new View.OnClickListener() { @Override public void onClick(View v) { if (serveCube()) scegliApk(); } })));
+                Stile.pulsante(this, "\uf07b", L.t("Installa un file APK"), Stile.GRIGIO, new View.OnClickListener() { @Override public void onClick(View v) { if (serveCube()) scegliApk(); } })));
         l.addView(Stile.riga(this,
-                Stile.pulsante(this, "\uea0b", L.t("Copia di riserva"), Stile.GRIGIO, new View.OnClickListener() { @Override public void onClick(View v) { Strumenti.copiaDiRiserva(MainActivity.this); } }),
-                Stile.pulsante(this, "\uf589", L.t("App più pesanti"), Stile.ARANCIO, new View.OnClickListener() { @Override public void onClick(View v) { filtroApp = 4; scorriAppDa = 0; mostraApp(); mostra(1); } })));
+                Stile.pulsante(this, "\uf07b", L.t("Copia un'app dal telefono"), Stile.ARANCIO, new View.OnClickListener() { @Override public void onClick(View v) { Strumenti.installaDalTelefono(MainActivity.this); } }),
+                Stile.pulsante(this, "\uea0b", L.t("Copia di riserva"), Stile.GRIGIO, new View.OnClickListener() { @Override public void onClick(View v) { Strumenti.copiaDiRiserva(MainActivity.this); } })));
         l.addView(Stile.riga(this,
-                Stile.pulsante(this, "\uef8e", L.t("Libera memoria"), Stile.ARANCIO, new View.OnClickListener() { @Override public void onClick(View v) { liberaMemoria(); } }),
-                Stile.pulsante(this, "\uee41", L.t("Cancella cache"), Stile.GRIGIO, new View.OnClickListener() { @Override public void onClick(View v) { cancellaCache(); } })));
+                Stile.pulsante(this, "\uf589", L.t("App più pesanti"), Stile.GRIGIO, new View.OnClickListener() { @Override public void onClick(View v) { filtroApp = 4; scorriAppDa = 0; mostraApp(); mostra(1); } }),
+                Stile.pulsante(this, "\uef8e", L.t("Libera memoria"), Stile.ARANCIO, new View.OnClickListener() { @Override public void onClick(View v) { liberaMemoria(); } })));
+        titolo(l, L.t("Pulizia"));
+        l.addView(Stile.riga(this,
+                Stile.pulsante(this, "\ueb8b", L.t("Pulizia approfondita"), Stile.ARANCIO, new View.OnClickListener() { @Override public void onClick(View v) { Strumenti.puliziaApprofondita(MainActivity.this); } }),
+                Stile.pulsante(this, "\uea2e", L.t("Pulizia guidata"), Stile.GRIGIO, new View.OnClickListener() { @Override public void onClick(View v) { Strumenti.puliziaGuidata(MainActivity.this); } })));
+        l.addView(Stile.riga(this,
+                Stile.pulsante(this, "\ueb13", L.t("Rimetti app tolte"), Stile.GRIGIO, new View.OnClickListener() { @Override public void onClick(View v) { Strumenti.rimettiApp(MainActivity.this); } }),
+                Stile.pulsante(this, "\uee41", L.t("Cancella cache"), Stile.ARANCIO, new View.OnClickListener() { @Override public void onClick(View v) { cancellaCache(); } })));
         titolo(l, L.t("Schermo"));
+        l.addView(Stile.riga(this,
+                Stile.pulsante(this, SchermoActivity.ICONA, L.t("Posizione dello schermo"), Stile.ARANCIO, apri(SchermoActivity.class)),
+                Stile.pulsante(this, "\uf2b1", L.t("Scritte sulla TV"), Stile.GRIGIO, new View.OnClickListener() { @Override public void onClick(View v) { Strumenti.scritte(MainActivity.this); } })));
         l.addView(Stile.riga(this,
                 Stile.pulsante(this, "\uea54", L.t("Screenshot"), Stile.ARANCIO, new View.OnClickListener() { @Override public void onClick(View v) { screenshot(); } }),
                 pulsanteRegistra));
         l.addView(Stile.riga(this,
-                Stile.pulsante(this, "\uf6d7", L.t("Salvaschermo"), Stile.GRIGIO, new View.OnClickListener() { @Override public void onClick(View v) { if (!serveCube()) return; Cube.comando("am start -n com.android.systemui/.Somnambulator"); Stile.avviso(MainActivity.this, L.t("Salvaschermo avviato sulla TV")); } }),
-                Stile.pulsante(this, "\uf2b1", L.t("Scritte sulla TV"), Stile.ARANCIO, new View.OnClickListener() { @Override public void onClick(View v) { Strumenti.scritte(MainActivity.this); } })));
+                Stile.pulsante(this, "\uf6d7", L.t("Salvaschermo"), Stile.GRIGIO, new View.OnClickListener() { @Override public void onClick(View v) { if (!serveCube()) return; Cube.comando("am start -n com.android.systemui/.Somnambulator"); Stile.avviso(MainActivity.this, L.t("Salvaschermo avviato sulla TV")); } })));
         titolo(l, L.t("Accensione e rete"));
         l.addView(Stile.riga(this,
                 Stile.pulsante(this, "\ueb0d", L.t("Accensione"), Stile.ARANCIO, new View.OnClickListener() { @Override public void onClick(View v) { menuAlimentazione(); } }),
@@ -585,7 +641,8 @@ public class MainActivity extends Activity {
                 Stile.pulsante(this, "\ueb52", L.t("Prova Wi-Fi"), Stile.ARANCIO, new View.OnClickListener() { @Override public void onClick(View v) { Strumenti.provaWifi(MainActivity.this); } })));
         titolo(l, "Ctools");
         l.addView(Stile.riga(this,
-                Stile.pulsante(this, "\uea8d", L.t("Dispositivi"), Stile.ARANCIO, new View.OnClickListener() { @Override public void onClick(View v) { finestraDispositivi(); } })));
+                Stile.pulsante(this, "\uea8d", L.t("Dispositivi"), Stile.ARANCIO, new View.OnClickListener() { @Override public void onClick(View v) { finestraDispositivi(); } }),
+                Stile.pulsante(this, "\ueac5", L.t("Guida"), Stile.GRIGIO, new View.OnClickListener() { @Override public void onClick(View v) { Strumenti.guidaAdb(MainActivity.this); } })));
         sc.addView(l);
         aggiornaRegistra();
         return sc;
@@ -769,7 +826,7 @@ public class MainActivity extends Activity {
                 servono.addAll(alLavoro(a.shell("dumpsys activity services")));
                 ArrayList<String> t = pacchetti(a.shell("pm list packages -3"));
                 Collections.sort(t);
-                for (String x : t) if (vive.contains(x)) { o.pkg.add(x); o.serve.add(servono.contains(x) || x.equals("com.daigo.cfirevolume")); }
+                for (String x : t) if (vive.contains(x)) { o.pkg.add(x); o.serve.add(servono.contains(x)); }
                 return o;
             }
         }, new Cube.Risultato<Aperte>() {
@@ -1102,7 +1159,7 @@ public class MainActivity extends Activity {
             Long d = dimensioni.get(pkg);
             r.addView(Stile.testo(this, pkg + (d != null && d > 0 ? "  ·  " + Stile.misura(d) : ""), 14, Stile.TESTO2, false));
             String[] nota = AppNote.di(pkg);
-            if (nota != null && !pkg.startsWith("com.daigo.")) r.addView(Stile.testo(this, L.t(nota[1]) + "\n\u2192 " + L.t(nota[2]), 16, Stile.ARANCIO2, false));
+            if (nota != null) r.addView(Stile.testo(this, L.t(nota[1]) + "\n\u2192 " + L.t(nota[2]), 16, Stile.ARANCIO2, false));
             else if (filtroApp == 2 && nota == null) r.addView(Stile.testo(this, L.t("Non la conosco: se va tutto bene, lasciala com'è"), 16, Stile.TESTO2, false));
             r.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { azioniApp(pkg); } });
             elencoApp.addView(r, Stile.margini(this, -1, -2, 0, 4));

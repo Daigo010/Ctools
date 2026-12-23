@@ -13,8 +13,13 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - run: ./gradlew --no-daemon assembleDebug
+      - run: ./gradlew --no-daemon assembleDebug assembleRelease
       - uses: actions/upload-artifact@v4
         with:
           name: Ctools-debug
           path: app/build/outputs/apk/debug/*.apk
+      # versione "release" senza firma: la chiave ufficiale non sta nel progetto
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ctools-release-unsigned
+          path: app/build/outputs/apk/release/*.apk
