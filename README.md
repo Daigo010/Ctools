@@ -15,7 +15,7 @@ Niente pubblicità, niente account, niente server.
 
 Si installa sul **telefono**, non sulla Fire TV. Android può chiederti il permesso di installare app da questa fonte.
 
-SHA-256: `f13b3803a97c29024f0d4aa6cefbbda0907738245ccb0e2abed72cd3184f5a72`
+SHA-256: `c6e704f30c623fe1536e70534e22b1b1483c724ceb8ff597c4cc73a78e64a7a8`
 
 ## Cosa fa
 
